@@ -9,7 +9,7 @@ extends Control
 
 const UI := preload("res://scripts/ui.gd")
 
-const SURUM := "0.6.1"
+const SURUM := "0.6.2"
 # Sadikbayirli1 ve sb-imparatorlugu'nı kendi GitHub bilgilerinle değiştir (README'ye bak).
 const SURUM_URL := "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/version.json"
 const APK_YOLU := "user://guncelleme.apk"

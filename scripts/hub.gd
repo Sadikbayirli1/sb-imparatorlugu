@@ -83,7 +83,8 @@ func kur(a) -> void:
 	par.size = Vector2(720, 66)
 	par.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ic.add_child(par)
-	UI.etiket(ic, "S.B İMPARATORLUĞU", 42, UI.GOLD, Rect2(0, 12, 720, 58))
+	UI.etiket(ic, "S.B İMPARATORLUĞU", 42, UI.GOLD, Rect2(0, 6, 720, 56))
+	UI.etiket(ic, "v0.6.2 test sürümü", 15, UI.YESIL, Rect2(0, 58, 720, 18))
 
 	# güncelleme şeridi
 	UI.panel(ic, Rect2(30, 76, 660, 60), Color(0.10, 0.07, 0.05, 0.92), Color(0.50, 0.38, 0.22), 16)

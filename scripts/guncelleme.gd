@@ -1,18 +1,21 @@
 extends Control
-## Oyun içi güncelleme.
+## Oyun içi güncelleme (v0.7: tek tuş).
 ## 1) Açılışta GitHub'daki version.json okunur. Yeni sürüm varsa büyük uyarı çıkar: GÜNCELLE / DAHA SONRA.
-## 2) GÜNCELLE: APK oyunun içinde indirilir (ilerleme çubuğu, yüzde, "12.4 MB / 48.7 MB", İPTAL).
-## 3) İndirme bitince Android'in kurulum ekranı açılır, oyuncu "Yükle"ye basar.
-##    Kurulum ekranını açmak için android/ klasöründeki SBGuncelleyici eklentisi gerekir.
-##    Eklenti yoksa APK adresi tarayıcıda açılır (yedek yol).
+## 2) GÜNCELLE: APK oyunun İÇİNDE indirilir (ilerleme çubuğu, yüzde, MB, İPTAL). Tarayıcı açılmaz.
+## 3) İndirme bitince Android'in kurulum ekranı KENDİLİĞİNDEN açılır, oyuncu sadece "Yükle"ye basar.
+##    Kurulum ekranı Godot'un kendi FileProvider'ı ile açılır (OS.shell_open + dosya yolu), eklenti gerekmez.
+##    SBGuncelleyici eklentisi kuruluysa o kullanılır.
+##    Gerekli izin: dışa aktarmada Android > İzinler > Özel İzinler'e
+##    "android.permission.REQUEST_INSTALL_PACKAGES" eklenmeli (README'ye bak).
 ## Aynı paket adı ve aynı imza anahtarıyla kurulan APK eski kayıtları (user://) silmez.
 
 const UI := preload("res://scripts/ui.gd")
 
-const SURUM := "0.6.2"
+const SURUM := "0.7.0"
 # Sadikbayirli1 ve sb-imparatorlugu'nı kendi GitHub bilgilerinle değiştir (README'ye bak).
 const SURUM_URL := "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/version.json"
 const APK_YOLU := "user://guncelleme.apk"
+const APK_BILGI := "user://guncelleme_surum.txt"   # indirilen APK'nın sürümü (tekrar indirmemek için)
 const EKLENTI := "SBGuncelleyici"
 
 var ana = null
@@ -34,6 +37,7 @@ var mb_lbl: Label
 var cubuk: Control
 var sol_btn: Button
 var sag_btn: Button
+var kurulum_acildi: int = 0
 
 
 func kur(a) -> void:
@@ -64,9 +68,46 @@ func kur(a) -> void:
 	indir_http = HTTPRequest.new()
 	indir_http.download_file = APK_YOLU
 	indir_http.download_chunk_size = 262144
+	indir_http.use_threads = true
 	add_child(indir_http)
 	indir_http.request_completed.connect(_indirme_bitti)
+	_eski_apk_temizle()
 	kontrol_et()
+
+
+# yüklü sürüm indirilen APK'dan yeni ya da eşitse eski dosyayı sil (yer kaplamasın)
+func _eski_apk_temizle() -> void:
+	if not FileAccess.file_exists(APK_YOLU):
+		return
+	var v := _indirilen_surum()
+	if v == "" or karsilastir(v, SURUM) <= 0:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(APK_YOLU))
+		if FileAccess.file_exists(APK_BILGI):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(APK_BILGI))
+
+
+func _indirilen_surum() -> String:
+	if not FileAccess.file_exists(APK_BILGI):
+		return ""
+	var f := FileAccess.open(APK_BILGI, FileAccess.READ)
+	if not f:
+		return ""
+	var v := f.get_as_text().strip_edges()
+	f.close()
+	return v
+
+
+# indirilmiş dosya sağlam bir APK mı? (en az 1 MB ve ZIP başlığı "PK")
+func _apk_saglam() -> bool:
+	if not FileAccess.file_exists(APK_YOLU):
+		return false
+	var f := FileAccess.open(APK_YOLU, FileAccess.READ)
+	if not f:
+		return false
+	var boy := f.get_length()
+	var b := f.get_buffer(2)
+	f.close()
+	return boy > 1048576 and b.size() == 2 and b[0] == 0x50 and b[1] == 0x4B
 
 
 func ayarli_mi() -> bool:
@@ -125,13 +166,13 @@ func uyari_goster() -> void:
 	mod = "uyari"
 	visible = true
 	move_to_front()
-	baslik_lbl.text = "Yeni sürüm mevcut (%s)" % yeni_surum
-	var m := "Şu an %s sürümündesin." % SURUM
+	baslik_lbl.text = "YENİ GÜNCELLEME VAR! (%s)" % yeni_surum
+	var m := "Şu an %s sürümündesin.\nGÜNCELLE'ye bas, gerisini oyun yapar." % SURUM
 	if notlar != "":
 		m += "\n\nYenilikler: %s" % notlar
 	if boyut_mb > 0.0:
 		m += "\n\nİndirme boyutu: %.1f MB" % boyut_mb
-	m += "\n\nKayıtların silinmez."
+	m += "\n\nKayıtların ve paran silinmez."
 	metin_lbl.text = m
 	_cubuk_goster(false)
 	sol_btn.text = "GÜNCELLE"
@@ -168,17 +209,15 @@ func indir_basla() -> void:
 	if not apk_url.begins_with("https://"):
 		return
 	ana.kaydet_hepsi()
-	if not eklenti_var() and OS.get_name() == "Android":
-		# eklenti yoksa yedek yol: tarayıcıda indir
-		OS.shell_open(apk_url)
-		mod = ""
-		visible = false
+	# aynı sürüm daha önce tamamen indirildiyse tekrar indirme: doğrudan kurulumu aç
+	if _indirilen_surum() == yeni_surum and _apk_saglam():
+		_indirme_tamam()
 		return
 	if FileAccess.file_exists(APK_YOLU):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(APK_YOLU))
 	mod = "indir"
-	baslik_lbl.text = "Yeni sürüm indiriliyor (%s)" % yeni_surum
-	metin_lbl.text = "İnternet bağlantın açık kalsın.\nİndirme bitince kurulum ekranı açılacak."
+	baslik_lbl.text = "Güncelleme indiriliyor (%s)" % yeni_surum
+	metin_lbl.text = "Oyundan çıkma, internet açık kalsın.\nİndirme bitince kurulum ekranı kendiliğinden açılacak."
 	_cubuk_goster(true)
 	cubuk.value = 0.0
 	oran_lbl.text = "%0"
@@ -187,7 +226,7 @@ func indir_basla() -> void:
 	sag_btn.visible = true
 	sag_btn.text = "İPTAL"
 	if indir_http.request(apk_url) != OK:
-		_hata("İndirme başlatılamadı.")
+		_hata("İndirme başlatılamadı. İnterneti kontrol edip TEKRAR DENE'ye bas.")
 
 
 func iptal() -> void:
@@ -218,18 +257,31 @@ func _process(_d: float) -> void:
 func _indirme_bitti(sonuc: int, kod: int, _b: PackedStringArray, _g: PackedByteArray) -> void:
 	if mod != "indir":
 		return
-	if sonuc != HTTPRequest.RESULT_SUCCESS or kod != 200:
-		_hata("İndirme tamamlanamadı (kod %d). İnterneti kontrol edip tekrar dene." % kod)
+	if sonuc != HTTPRequest.RESULT_SUCCESS or kod != 200 or not _apk_saglam():
+		_hata("İndirme tamamlanamadı (kod %d). İnterneti kontrol edip TEKRAR DENE'ye bas." % kod)
 		return
+	var f := FileAccess.open(APK_BILGI, FileAccess.WRITE)
+	if f:
+		f.store_string(yeni_surum)
+		f.close()
+	_indirme_tamam()
+
+
+func _indirme_tamam() -> void:
 	mod = "bitti"
+	visible = true
+	move_to_front()
+	_cubuk_goster(true)
 	cubuk.value = 100.0
 	oran_lbl.text = "%100"
-	baslik_lbl.text = "İndirme tamamlandı!"
-	metin_lbl.text = "Android'in kurulum ekranında \"Yükle\"ye bas.\nİlk seferde Android \"Bu kaynaktan yüklemeye izin ver\" ayarını açar: izni aç, oyuna dön ve KURULUMU AÇ'a tekrar bas."
+	mb_lbl.text = "İndirme tamam"
+	baslik_lbl.text = "Neredeyse bitti!"
+	metin_lbl.text = "Açılan ekranda \"YÜKLE\"ye bas.\n\nİlk seferde Android \"izin ver\" diye sorarsa izni aç ve geri dön, kurulum kendiliğinden devam eder.\nKurulum ekranı kapandıysa aşağıdaki YÜKLE'ye bas."
 	sol_btn.visible = true
 	sol_btn.disabled = false
-	sol_btn.text = "KURULUMU AÇ"
-	sag_btn.text = "KAPAT"
+	sol_btn.text = "YÜKLE"
+	sag_btn.visible = true
+	sag_btn.text = "SONRA"
 	kur_ac()
 
 
@@ -246,8 +298,27 @@ func _hata(m: String) -> void:
 func kur_ac() -> void:
 	ana.kaydet_hepsi()
 	var yol := ProjectSettings.globalize_path(APK_YOLU)
+	kurulum_acildi += 1
 	if eklenti_var():
 		Engine.get_singleton(EKLENTI).apkKur(yol)
-	else:
-		# masaüstünde ya da eklentisiz derlemede: indirme sayfasını aç
-		OS.shell_open(apk_url)
+		return
+	if OS.get_name() == "Android":
+		# Godot'un kendi FileProvider'ı dosya yolunu content:// adresine çevirip kurulum ekranını açar
+		if OS.shell_open(yol) == OK:
+			return
+		_hata("Kurulum ekranı açılamadı. Oyunun izinlerinde \"bilinmeyen uygulamaları yükle\" iznini açıp YÜKLE'ye tekrar bas.")
+		sol_btn.text = "YÜKLE"
+		mod = "bitti"
+		return
+	# masaüstü: indirme sayfasını aç
+	OS.shell_open(apk_url)
+
+
+# kurulum ekranından ya da izin ayarından oyuna dönülünce: hâlâ eski sürümdeysek YÜKLE'yi hatırlat
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if mod == "bitti" and kurulum_acildi > 0:
+			visible = true
+			move_to_front()
+			baslik_lbl.text = "Kurulum bitmedi"
+			metin_lbl.text = "Güncellemeyi bitirmek için YÜKLE'ye bas, açılan ekranda da \"YÜKLE\"yi seç.\n(İzin istediyse izni açtıktan sonra geri dön.)"

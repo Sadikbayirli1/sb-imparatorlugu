@@ -2,6 +2,7 @@ extends Control
 ## Tek bir üretim yeri (fırın, kahve makinesi, kazan, ızgara...): aşama, ilerleme ve animasyon.
 
 const IK := preload("res://scripts/uikon.gd")
+const MiniS := preload("res://scripts/minioyun.gd")
 
 var dukkan = null
 var indeks: int = 0
@@ -25,7 +26,7 @@ func _draw() -> void:
 	var bitti := bool(s["bitti"])
 	var yandi := bool(s["yandi"])
 	var kenar := Color(0.55, 0.38, 0.20)
-	if not bos and not bitti and int(s["asama"]) == 0 and not dukkan.isci_var():
+	if not bos and not bitti and int(s["asama"]) == 0 and (not dukkan.isci_var() or dukkan.mini_slot == indeks):
 		kenar = Color(0.98, 0.80, 0.25).lerp(Color(1, 1, 1), 0.5 + 0.5 * sin(t * 8.0))
 	elif bitti and not yandi:
 		kenar = Color(0.35, 0.90, 0.40).lerp(Color(1, 1, 1), 0.5 + 0.5 * sin(t * 6.0))
@@ -57,6 +58,10 @@ func _draw() -> void:
 		return
 	if bitti:
 		draw_string(font, Vector2(0, 190), "HAZIR!", HORIZONTAL_ALIGNMENT_CENTER, w, 26, Color(0.45, 0.95, 0.45))
+		var kl := float(s.get("kalite", -1.0))
+		if kl >= 0.0:
+			var yil := 1 + int(kl >= 0.55) + int(kl >= 0.9)
+			draw_string(font, Vector2(0, 150), "★".repeat(yil) + "☆".repeat(3 - yil), HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color(1, 0.85, 0.25))
 		var ym := float(dukkan.V["yanma"])
 		if ym > 0.0:
 			var kalan := clampf(1.0 - float(s["bekle"]) / ym, 0.0, 1.0)
@@ -68,12 +73,18 @@ func _draw() -> void:
 		return
 	var a := int(s["asama"])
 	var asamalar: Array = dukkan.V["asamalar"]
-	var elle: bool = a == 0 and not dukkan.isci_var()
+	var elle: bool = a == 0 and (not dukkan.isci_var() or dukkan.mini_slot == indeks)
 	if elle:
-		var tik := int(s["tik"])
-		var ger: int = dukkan.el_tik()
-		draw_string(font, Vector2(0, 190), "%s! %d/%d" % [dukkan.V["el"], tik, ger], HORIZONTAL_ALIGNMENT_CENTER, w, 20, Color(1, 0.85, 0.3))
-		draw_string(font, Vector2(0, 214), "▼ dokun ▼", HORIZONTAL_ALIGNMENT_CENTER, w, 16, Color(1, 0.95, 0.8, 0.5 + 0.5 * sin(t * 8.0)))
+		var ad := str(MiniS.BILGI.get(str(dukkan.V.get("mini", "ritim")), ["", ""])[0])
+		draw_string(font, Vector2(0, 190), ad, HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.85, 0.3))
+		draw_string(font, Vector2(0, 214), "▼ DOKUN ▼", HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.95, 0.8, 0.5 + 0.5 * sin(t * 8.0)))
+		# dokunma çağrısı: zıplayan el
+		var zp := absf(sin(t * 5.0)) * 10.0
+		draw_circle(Vector2(w - 26, 60 - zp), 10, Color(1, 0.85, 0.6))
+		draw_rect(Rect2(w - 30, 64 - zp, 8, 18), Color(1, 0.85, 0.6))
+	elif a == 0 and dukkan.isci_var():
+		draw_string(font, Vector2(0, 188), "Çalışan yapıyor", HORIZONTAL_ALIGNMENT_CENTER, w, 16, Color(0.6, 0.9, 0.6))
+		draw_string(font, Vector2(0, 210), "(dokun: sen yap)", HORIZONTAL_ALIGNMENT_CENTER, w, 14, Color(0.8, 0.75, 0.65))
 	else:
 		draw_string(font, Vector2(0, 188), str(asamalar[a]), HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color(0.85, 0.80, 0.70))
 	var toplam := 0

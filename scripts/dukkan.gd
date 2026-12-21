@@ -8,6 +8,8 @@ const DVERI := preload("res://scripts/dveri.gd")
 const OlaylarS := preload("res://scripts/olaylar.gd")
 const SahneS := preload("res://scripts/dukkan_ciz.gd")
 const MakineS := preload("res://scripts/makine_ciz.gd")
+const MiniS := preload("res://scripts/minioyun.gd")
+const SezonS := preload("res://scripts/sezon.gd")
 
 const GUN_SURESI := 210.0
 const KAPANIS_TOLERANS := 15.0
@@ -39,6 +41,14 @@ var kuyruk: Array = []
 var mevcut: Dictionary = {}
 var olay: Dictionary = {}
 var izinli: String = ""
+var kalite := {}                  # v0.7: vitrindeki ürünlerin ortalama kalitesi (mini oyundan)
+var ozel: Dictionary = {}         # v0.7: dükkana özgü günlük durum (sıcaklık, maç, hava, toplu sipariş...)
+var cikanlar: Array = []          # v0.7: dükkandan çıkan müşteriler (animasyon)
+var gelis: float = 1.0            # v0.7: sıradaki müşterinin tezgaha yürüyüşü (0..1)
+var mini: Control
+var mini_slot: int = -1
+var satici_yapti: bool = false
+var _yogun_ort: float = -1.0
 
 var varis_sayac: float = 3.0
 var is_sn := {"tasiyici": 0.0, "uretici": 0.0, "satici": 0.0}
@@ -84,6 +94,7 @@ func kur_veri(dukkan_id: String) -> void:
 		fiyat[u["id"]] = float(u["fiyat"])
 		stok[u["id"]] = 0
 		taze[u["id"]] = 100.0
+		kalite[u["id"]] = 0.6
 	_gun_sifirla()
 
 
@@ -116,6 +127,7 @@ func kurulus() -> void:
 	_gun_sifirla()
 	g["basi_para"] = dunya.para
 	olay = {}
+	_ozel_kur()
 	_slot_duzelt()
 	_kaydet()
 
@@ -179,7 +191,34 @@ func talep() -> float:
 	t *= float(olay_etki("talep", 1.0))
 	t *= 0.75 + itibar / 200.0
 	t *= dunya.rakip_etkisi(id)
+	t *= 1.0 + SezonS.bonus(id)
+	t *= float(ozel.get("talep", 1.0))
 	return t
+
+
+# v0.7: günün saatine göre kalabalık (her dükkanın kendi yoğun saatleri; gün toplamı aynı kalır)
+func saat() -> float:
+	return 8.0 + 12.0 * clampf(zaman / GUN_SURESI, 0.0, 1.0)
+
+
+func _yogun_ham(h: float) -> float:
+	var m := 1.0
+	for y in V.get("yogun", []):
+		if h >= float(y[0]) and h <= float(y[1]):
+			var orta := (float(y[0]) + float(y[1])) * 0.5
+			var yari := maxf((float(y[1]) - float(y[0])) * 0.5, 0.1)
+			var k := 1.0 - absf(h - orta) / yari
+			m = maxf(m, 1.0 + (float(y[2]) * float(ozel.get("aksam", 1.0) if float(y[0]) >= 16.0 else 1.0) - 1.0) * clampf(k * 1.6, 0.0, 1.0))
+	return m
+
+
+func yogunluk() -> float:
+	if _yogun_ort < 0.0:
+		var top := 0.0
+		for i in range(48):
+			top += _yogun_ham(8.0 + 12.0 * float(i) / 47.0)
+		_yogun_ort = top / 48.0
+	return _yogun_ham(saat()) / maxf(_yogun_ort, 0.1)
 
 
 func ref_fiyat(u: Dictionary) -> float:
@@ -258,7 +297,7 @@ func ise_alim_bedeli(rol: String) -> float:
 
 
 func malzeme_bedeli(u: Dictionary) -> float:
-	return float(u["malzeme"]) * float(olay_etki("alis", 1.0))
+	return float(u["malzeme"]) * float(olay_etki("alis", 1.0)) * float(ozel.get("alis", 1.0))
 
 
 func stok_degeri() -> float:
@@ -312,9 +351,16 @@ func _tik(dt: float) -> void:
 	if not kapanis:
 		varis_sayac -= dt
 		if varis_sayac <= 0.0:
-			varis_sayac = float(V["aralik"]) / maxf(talep(), 0.2) * randf_range(0.7, 1.3)
-			if kuyruk.size() < KUYRUK_MAX:
-				_musteri_gelsin()
+			var yg := yogunluk()
+			varis_sayac = float(V["aralik"]) / maxf(talep() * yg, 0.2) * randf_range(0.7, 1.3)
+			var grup := 1
+			if str(V.get("ozel", "")) == "ogle" and yg > 1.5:
+				grup = randi_range(2, 3)          # döner: öğle saatinde grup grup gelirler
+				varis_sayac *= float(grup) * 0.9
+			for _k in range(grup):
+				if kuyruk.size() < KUYRUK_MAX:
+					_musteri_gelsin()
+		_ozel_musteri()
 	# sıradakiler
 	if mevcut.is_empty() and not kuyruk.is_empty():
 		_siradaki()
@@ -324,9 +370,20 @@ func _tik(dt: float) -> void:
 			g["kacan"] = int(g["kacan"]) + 1
 			itibar = clampf(itibar - 2.0, 0.0, 100.0)
 			bilgi("Müşteri beklemekten sıkıldı ve gitti!")
+			_cik(mevcut, false)
+			if ekranda and ana != null:
+				ana.fx.yazi(Vector2(200, 300), "Hıh!", Color(1, 0.45, 0.35), 40)
 			mevcut = {}
 	for k in kuyruk:
 		k["sabir"] = float(k["sabir"]) - dt * 0.4
+		k["gt"] = float(k.get("gt", 0.0)) + dt
+	gelis = minf(1.0, gelis + dt * 2.2)
+	var j := cikanlar.size() - 1
+	while j >= 0:
+		cikanlar[j]["t"] = float(cikanlar[j]["t"]) + dt
+		if float(cikanlar[j]["t"]) > 1.6:
+			cikanlar.remove_at(j)
+		j -= 1
 	# makineler
 	var otomatik := isci_var()
 	for i in range(slotlar.size()):
@@ -338,18 +395,26 @@ func _tik(dt: float) -> void:
 			if float(V["yanma"]) > 0.0 and not bool(s["yandi"]) and float(s["bekle"]) > float(V["yanma"]):
 				s["yandi"] = true
 				bilgi("%s yandı! Tepsiye dokun, çöpe at." % urun(s["urun"])["ad"])
+				if ekranda and ana != null:
+					ana.fx.sars(9.0)
+					ana.fx.duman(_makine_poz(i), 12)
+					ana.titret(70)
 			continue
 		var u := urun(s["urun"])
 		var sure: Array = u["sure"]
 		var a := int(s["asama"])
-		if a == 0 and not otomatik:
-			continue                     # elle yapılacak aşama
+		if a == 0 and (not otomatik or i == mini_slot):
+			continue                     # elle yapılacak aşama (ya da oyuncu mini oyunda)
 		var sn := float(sure[a])
 		if a == 0:
 			sn = maxf(2.0, sn * (0.8 if calisiyor("uretici") else 1.6))
 		s["ilerleme"] = float(s["ilerleme"]) + dt * hiz() / maxf(sn, 0.5)
 		if float(s["ilerleme"]) >= 1.0:
+			if a == 0 and float(s.get("kalite", -1.0)) < 0.0:
+				s["kalite"] = 0.65 if calisiyor("uretici") else 0.5
 			_asama_ilerle(s)
+		elif ekranda and a > 0 and ana != null and randf() < dt * 2.0:
+			ana.fx.buhar(_makine_poz(i) + Vector2(0, -60), 1)
 	# bayatlama
 	var c := bayatlama()
 	for u in V["urunler"]:
@@ -376,6 +441,7 @@ func _tik(dt: float) -> void:
 	if ara > 0.0 and float(is_sn["satici"]) <= 0.0 and not mevcut.is_empty():
 		is_sn["satici"] = ara
 		if int(stok[mevcut["urun"]]) >= int(mevcut["adet"]):
+			satici_yapti = true
 			ver()
 	# kapanış
 	if kapanis and (zaman >= GUN_SURESI + KAPANIS_TOLERANS or (mevcut.is_empty() and kuyruk.is_empty())):
@@ -396,6 +462,7 @@ func _bayat_at(u: Dictionary) -> void:
 		bilgi("%d %s bayatladı, çöpe gitti (-%d TL)." % [int(stok[uid]), u["ad"], int(kayip)])
 	stok[uid] = 0
 	taze[uid] = 100.0
+	kalite[uid] = 0.6
 
 
 func _musteri_gelsin() -> void:
@@ -403,17 +470,18 @@ func _musteri_gelsin() -> void:
 	if l.is_empty():
 		return
 	var top := 0
+	var popek: Dictionary = ozel.get("pop", {})
 	for u in l:
-		top += int(u["pop"])
+		top += int(u["pop"]) * int(popek.get(u["id"], 1))
 	var r := randi() % top
 	var sec: Dictionary = l[0]
 	for u in l:
-		r -= int(u["pop"])
+		r -= int(u["pop"]) * int(popek.get(u["id"], 1))
 		if r < 0:
 			sec = u
 			break
 	var smax := float(V["sabir"]) * (1.0 + _etki_topla("sabir")) * randf_range(0.85, 1.15)
-	kuyruk.append({"urun": sec["id"], "adet": randi_range(1, int(V["adet_max"])), "sabir": smax, "sabir_max": smax, "tip": randi() % 6})
+	kuyruk.append({"urun": sec["id"], "adet": randi_range(1, int(V["adet_max"])), "sabir": smax, "sabir_max": smax, "tip": randi() % 6, "gt": 0.0})
 	g["musteri"] = int(g["musteri"]) + 1
 
 
@@ -428,8 +496,12 @@ func _siradaki() -> void:
 			g["red"] = int(g["red"]) + 1
 			itibar = clampf(itibar - 1.0, 0.0, 100.0)
 			bilgi("“%s çok pahalı!” deyip gitti." % u["ad"])
+			_cik(m, false)
 			continue
 		mevcut = m
+		gelis = 0.0
+		if bool(m.get("ozel", false)) and ekranda:
+			bilgi("TOPLU SİPARİŞ geldi: %d %s! Bahşişi büyük." % [int(m["adet"]), u["ad"]])
 		return
 
 
@@ -515,9 +587,11 @@ func uret(uid: String, usta: bool = false) -> void:
 		return
 	dunya.gider(b)
 	g["malzeme"] = float(g["malzeme"]) + b
-	slotlar[bos] = {"urun": uid, "asama": 0, "ilerleme": 0.0, "tik": 0, "bitti": false, "bekle": 0.0, "yandi": false}
+	slotlar[bos] = {"urun": uid, "asama": 0, "ilerleme": 0.0, "tik": 0, "bitti": false, "bekle": 0.0, "yandi": false, "kalite": -1.0}
+	if not usta and ekranda and ana != null:
+		ana.fx.ikon_uc(urun_btn[uid].global_position + urun_btn[uid].size * 0.5, _makine_poz(bos), u["sekil"], u["renk"], 0.4)
 	if not usta:
-		bilgi("%s başladı: %s" % [u["ad"], ("dokun ve " + str(V["el"]).to_lower() + "!") if not isci_var() else "çalışanın hallediyor."])
+		bilgi("%s başladı: %s" % [u["ad"], ("makineye dokun: " + str(MiniS.BILGI[str(V["mini"])][0]).to_lower() + "!") if not isci_var() else "çalışanın hallediyor (dokunup kendin de yapabilirsin)."])
 	_guncelle()
 
 
@@ -531,10 +605,7 @@ func slot_dokun(i: int) -> void:
 	if bool(s["bitti"]):
 		_slot_bosalt(i, false)
 	elif int(s["asama"]) == 0:
-		s["tik"] = int(s["tik"]) + 1
-		s["ilerleme"] = float(s["tik"]) / float(el_tik())
-		if float(s["ilerleme"]) >= 1.0:
-			_asama_ilerle(s)
+		_mini_ac(i)
 	else:
 		bilgi("%s sürüyor, bekle..." % V["asamalar"][int(s["asama"])])
 	_guncelle()
@@ -546,6 +617,8 @@ func _slot_bosalt(i: int, isci: bool) -> void:
 	if bool(s["yandi"]):
 		g["yanan"] = float(g["yanan"]) + float(u["malzeme"])
 		bilgi("Yanan %s çöpe atıldı." % u["ad"])
+		if ekranda and ana != null:
+			ana.fx.duman(_makine_poz(i), 6)
 	else:
 		var uid: String = u["id"]
 		var n := int(u["adet"])
@@ -553,10 +626,16 @@ func _slot_bosalt(i: int, isci: bool) -> void:
 			if not isci:
 				bilgi("Vitrinde %s için yer yok! Önce sat." % u["ad"])
 			return
+		var kl := float(s.get("kalite", -1.0))
+		if kl < 0.0:
+			kl = 0.55
 		taze[uid] = (float(stok[uid]) * float(taze[uid]) + float(n) * 100.0) / float(int(stok[uid]) + n)
+		kalite[uid] = (float(stok[uid]) * float(kalite.get(uid, 0.6)) + float(n) * kl) / float(int(stok[uid]) + n)
 		stok[uid] = int(stok[uid]) + n
 		if not isci:
-			bilgi("%d %s vitrine kondu." % [n, u["ad"]])
+			bilgi("%d %s vitrine kondu%s" % [n, u["ad"], " · kalite: MÜKEMMEL!" if kl >= 0.9 else "."])
+		if ekranda and ana != null:
+			ana.fx.ikon_uc(_makine_poz(i), Vector2(380 + randf_range(0, 260), 470), u["sekil"], u["renk"], 0.5)
 	slotlar[i] = _bos_slot()
 
 
@@ -570,25 +649,52 @@ func ver() -> void:
 		bilgi("Vitrinde %d %s yok! Üretmen lazım." % [n, u["ad"]])
 		return
 	var tz := float(taze[uid])
+	var kl := float(kalite.get(uid, 0.6))
 	var tutar := float(n) * float(fiyat[uid])
 	stok[uid] = int(stok[uid]) - n
 	if int(stok[uid]) <= 0:
 		taze[uid] = 100.0
+		kalite[uid] = 0.6
 	dunya.gelir(tutar)
 	g["gelir"] = float(g["gelir"]) + tutar
 	g["satis"] = int(g["satis"]) + n
 	var soz := "Afiyet olsun!"
-	if tz >= 75.0:
-		itibar = clampf(itibar + 1.0, 0.0, 100.0)
-		if randf() < 0.25:
-			var b := maxf(1.0, round(tutar * 0.10))
-			dunya.gelir(b)
-			g["bahsis"] = float(g["bahsis"]) + b
-			soz = "Taptaze! %d TL bahşiş bıraktı." % int(b)
-	elif tz < 35.0:
+	var mutlu := true
+	var bahsis := 0.0
+	# v0.7: tazelik + mini oyun kalitesi bahşişi ve itibarı belirler (kafede kalite iki kat önemli)
+	var kk := 2.0 if id == "kafe" else 1.0
+	if bool(mevcut.get("ozel", false)):
+		bahsis = maxf(1.0, roundf(tutar * (0.15 + 0.15 * kl)))
+		itibar = clampf(itibar + 4.0, 0.0, 100.0)
+		soz = "Toplu sipariş tamam! %d TL bahşiş." % int(bahsis)
+	elif tz >= 75.0:
+		itibar = clampf(itibar + 0.5 + kl, 0.0, 100.0)
+		if randf() < clampf(0.08 + 0.32 * kl * kk, 0.0, 0.8):
+			bahsis = maxf(1.0, roundf(tutar * (0.05 + 0.10 * kl)))
+			soz = ("Muhteşem olmuş! " if kl >= 0.9 else "Taptaze! ") + "%d TL bahşiş bıraktı." % int(bahsis)
+		elif kl >= 0.9:
+			soz = "Ellerine sağlık, mükemmel!"
+	elif tz < 35.0 or kl < 0.3:
 		itibar = clampf(itibar - 1.5, 0.0, 100.0)
-		soz = "Bu biraz bayat olmuş..."
+		soz = "Bu biraz bayat olmuş..." if tz < 35.0 else "Pek beğenmedim..."
+		mutlu = false
+	if bahsis > 0.0:
+		dunya.gelir(bahsis)
+		g["bahsis"] = float(g["bahsis"]) + bahsis
+		if ana != null:
+			ana.ilerleme.olay("bahsis")
 	bilgi("+%s · %s" % [_para(tutar), soz])
+	_cik(mevcut, mutlu)
+	if ana != null:
+		var oyuncu := ekranda and not satici_yapti
+		ana.satis_bildir(id, n, tutar, oyuncu, Vector2(200, 420) if ekranda else Vector2(-1, -1))
+		if ekranda:
+			if not oyuncu:
+				ana.fx.para_uc(Vector2(200, 420), 3)
+			if bahsis > 0.0:
+				ana.fx.yazi(Vector2(200, 330), "+%d bahşiş" % int(bahsis), Color(0.5, 1, 0.5), 28)
+				ana.fx.patlat(Vector2(200, 380), Color(1, 0.9, 0.4), 12, "yildiz", 220.0, 8.0)
+	satici_yapti = false
 	mevcut = {}
 	dunya.rekor("toplam_musteri", float(dunya.rekorlar.get("toplam_musteri", 0.0)) + 1.0)
 	_guncelle()
@@ -600,10 +706,127 @@ func bilgi(m: String) -> void:
 	mesaj_sn = 4.0
 
 
+
+# =====================================================================
+#  v0.7 DÜKKANA ÖZGÜ GÜNLÜK DURUM, TOPLU SİPARİŞ, MİNİ OYUN
+# =====================================================================
+func _ozel_kur() -> void:
+	ozel = {}
+	_yogun_ort = -1.0
+	var sz := SezonS.sezon_id()
+	match str(V.get("ozel", "")):
+		"toplu":
+			if randf() < 0.6:
+				ozel = {"ad": "Toplu sipariş var", "aciklama": "Bugün bir ofis toplu sipariş verecek. Yetiştirirsen büyük bahşiş!", "toplu": _toplu_kur(10.0, 15.0, 8, 12, "")}
+		"ogle":
+			ozel = {"ad": "Öğle kalabalığı", "aciklama": "11:30-14:00 arası müşteriler grup grup gelir, sabırları azdır."}
+			if randf() < 0.35:
+				ozel["ad"] = "İnşaat ekibi sipariş verdi"
+				ozel["aciklama"] = "Öğlen bir inşaat ekibi toplu dürüm isteyecek!"
+				ozel["toplu"] = _toplu_kur(12.0, 13.5, 6, 10, "tavukdurum")
+		"kafe":
+			var r := randf()
+			if r < 0.2:
+				ozel = {"ad": "Kahve Festivali", "aciklama": "Mahallede kahve festivali: müşteri +%30.", "talep": 1.3}
+			elif r < 0.4:
+				ozel = {"ad": "Yağmurlu gün", "aciklama": "Herkes içeride sıcak bir kahve içmek istiyor: müşteri +%15.", "talep": 1.15}
+		"sicaklik":
+			var taban: float = {"kis": 7.0, "bahar": 18.0, "yaz": 31.0, "guz": 17.0}[sz]
+			var T := roundf(taban + randf_range(-5.0, 5.0))
+			var tl := clampf(0.95 + (T - 16.0) * 0.015, 0.75, 1.35)
+			ozel = {"ad": "Hava %d°C" % int(T), "aciklama": ("Sıcak gün! Dondurma kuyruğu uzun." if T >= 26.0 else ("Serin gün, müşteri az." if T <= 10.0 else "Ilık bir gün.")), "talep": tl, "sicaklik": T}
+		"mac":
+			if randf() < 0.25:
+				ozel = {"ad": "Akşam derbi var!", "aciklama": "17:00'den sonra çekirdek ve leblebi kapış kapış gider.", "aksam": 1.6, "pop": {"cekirdek": 3, "leblebi": 3}}
+		"ozelgun":
+			var og := SezonS.ozel_gun()
+			if not og.is_empty() and float((og["bonus"] as Dictionary).get("cicek", 0.0)) > 0.0:
+				ozel = {"ad": str(og["ad"]), "aciklama": "Bugün herkes buket ve aranjman alıyor!", "pop": {"buket": 3, "aranjman": 3, "gul": 2}}
+			elif randf() < 0.18:
+				ozel = {"ad": "Mahallede düğün var", "aciklama": "Düğün evi buket siparişi verecek, müşteri +%40.", "talep": 1.4, "pop": {"buket": 3, "aranjman": 3},
+					"toplu": _toplu_kur(11.0, 16.0, 4, 6, "buket")}
+		"hava":
+			var r2 := randf()
+			if r2 < 0.12:
+				ozel = {"ad": "Fırtına", "aciklama": "Balıkçılar denize çıkamadı: malzeme %40 pahalı, müşteri az.", "alis": 1.4, "talep": 0.85}
+			elif r2 < 0.30:
+				ozel = {"ad": "Bereketli av", "aciklama": "Balık bol: malzeme %25 ucuz!", "alis": 0.75, "talep": 1.05}
+
+
+func _toplu_kur(h1: float, h2: float, a1: int, a2: int, uid: String) -> Dictionary:
+	if uid == "" or not acik_mi(urun(uid)):
+		var en: Dictionary = {}
+		for u in acik_urunler():
+			if en.is_empty() or int(u["pop"]) > int(en["pop"]):
+				en = u
+		uid = str(en.get("id", ""))
+	return {"saat": randf_range(h1, h2), "adet": randi_range(a1, a2), "urun": uid, "geldi": false}
+
+
+func _ozel_musteri() -> void:
+	if not ozel.has("toplu"):
+		return
+	var tp: Dictionary = ozel["toplu"]
+	if bool(tp["geldi"]) or saat() < float(tp["saat"]) or str(tp["urun"]) == "" or kapanis:
+		return
+	tp["geldi"] = true
+	var smax := float(V["sabir"]) * 3.0
+	kuyruk.push_front({"urun": str(tp["urun"]), "adet": int(tp["adet"]), "sabir": smax, "sabir_max": smax, "tip": randi() % 6, "gt": 0.0, "ozel": true})
+	if ekranda and ana != null:
+		ana.fx.toast("TOPLU SİPARİŞ!", "%d %s isteniyor. Bahşişi büyük!" % [int(tp["adet"]), urun(str(tp["urun"]))["ad"]], Color(0.55, 0.85, 1.0), "★")
+
+
+func _cik(m: Dictionary, mutlu: bool) -> void:
+	if m.is_empty():
+		return
+	cikanlar.append({"tip": int(m.get("tip", 0)), "mutlu": mutlu, "t": 0.0, "urun": str(m.get("urun", ""))})
+	while cikanlar.size() > 6:
+		cikanlar.pop_front()
+
+
+func _makine_poz(i: int) -> Vector2:
+	return Vector2(12.0 + i * 176.0 + 84.0, 880.0)
+
+
+func _mini_ac(i: int) -> void:
+	if mini == null or mini.visible or ana == null:
+		return
+	mini_slot = i
+	var u := urun(str(slotlar[i]["urun"]))
+	mini.baslat(str(V.get("mini", "ritim")), u, el_tik())
+	ana.titret(15)
+
+
+func _mini_bitti(k: float) -> void:
+	var i := mini_slot
+	mini_slot = -1
+	if i < 0 or i >= slotlar.size():
+		return
+	var s: Dictionary = slotlar[i]
+	if str(s["urun"]) == "" or bool(s["bitti"]) or int(s["asama"]) != 0:
+		return
+	s["kalite"] = k
+	_asama_ilerle(s)
+	if ana != null:
+		ana.ilerleme.olay("mini", {"dukkan": id, "kalite": k})
+	_guncelle()
+
+
+func _mini_vazgec() -> void:
+	mini_slot = -1
+
+
+func _mini_kapat() -> void:
+	if mini != null and mini.visible:
+		mini.visible = false
+	mini_slot = -1
+
+
 # =====================================================================
 #  GÜN AKIŞI
 # =====================================================================
 func gun_bitir() -> void:
+	_mini_kapat()
 	faz = Faz.GUN_SONU
 	kapanis = false
 	var kira := float(kd()["kira"]) + float(kd()["fatura"])
@@ -639,6 +862,8 @@ func gun_basla(otomatik: bool = false) -> void:
 	_gun_sifirla()
 	g["basi_para"] = dunya.para
 	izinli = ""
+	cikanlar.clear()
+	_ozel_kur()
 	olay = ana.olay_cek(id) if ana != null else {}
 	if not olay.is_empty():
 		var e: Dictionary = olay["etki"]
@@ -704,6 +929,7 @@ func _dukkana_gir() -> void:
 
 
 func _ana_sayfaya_don() -> void:
+	_mini_kapat()
 	ekranda = false
 	oyun.visible = false
 	modal.visible = false
@@ -776,6 +1002,13 @@ func _arayuz_kur() -> void:
 	ver_btn.pressed.connect(ver)
 	kapat_btn = UI.buton(oyun, "GÜNÜ\nBİTİR", Rect2(542, 1152, 166, 104), Color(0.55, 0.20, 0.18), 20)
 	kapat_btn.pressed.connect(_modal_ac.bind("onay"))
+
+	mini = MiniS.new()
+	mini.position = Vector2(0, 536)
+	oyun.add_child(mini)
+	mini.kur(ana)
+	mini.bitti.connect(_mini_bitti)
+	mini.vazgecti.connect(_mini_vazgec)
 
 	_modal_kur()
 
@@ -866,13 +1099,15 @@ func _modal_yenile() -> void:
 			m_ana_btn2.text = "DÜKKANI AÇ"
 			if not olay.is_empty():
 				m_olay.text = "BUGÜN: %s — %s" % [olay["ad"], olay["aciklama"]]
+			elif not ozel.is_empty():
+				m_olay.text = "BUGÜN: %s — %s" % [ozel["ad"], ozel.get("aciklama", "")]
 			else:
-				m_olay.text = "Sakin bir gün. %s" % str(V["aciklama"])
+				m_olay.text = str(V.get("oynanis", V["aciklama"]))
 			_sekme_icerik()
 		"menu":
 			m_baslik.text = str(V["ad"]).to_upper()
 			m_ana_btn2.text = "DEVAM ET"
-			m_olay.text = str(kd()["ad"]) + (" · Bugün: " + str(olay["ad"]) if not olay.is_empty() else "")
+			m_olay.text = str(kd()["ad"]) + (" · Bugün: " + str(olay["ad"]) if not olay.is_empty() else "") + (" · " + str(ozel["ad"]) if not ozel.is_empty() else "")
 			_sekme_icerik()
 		"rapor":
 			m_baslik.text = "GÜN %d BİTTİ" % gun
@@ -1036,7 +1271,7 @@ func _rapor() -> void:
 
 
 func _bos_slot() -> Dictionary:
-	return {"urun": "", "asama": 0, "ilerleme": 0.0, "tik": 0, "bitti": false, "bekle": 0.0, "yandi": false}
+	return {"urun": "", "asama": 0, "ilerleme": 0.0, "tik": 0, "bitti": false, "bekle": 0.0, "yandi": false, "kalite": -1.0}
 
 
 func _slot_duzelt() -> void:
@@ -1083,7 +1318,7 @@ func _ipucu() -> String:
 	for i in range(mini(slotlar.size(), slot_sayisi())):
 		var s: Dictionary = slotlar[i]
 		if str(s["urun"]) != "" and not bool(s["bitti"]) and int(s["asama"]) == 0 and not isci_var():
-			return "%d. %s: %s için dokun!" % [i + 1, str(V["makine"]).to_lower(), str(V["el"]).to_lower()]
+			return "%d. %s: dokun, %s!" % [i + 1, str(V["makine"]).to_lower(), str(MiniS.BILGI[str(V.get("mini", "ritim"))][0]).to_lower()]
 		if bool(s["bitti"]) and not bool(s["yandi"]):
 			return "%d. %s hazır: dokun, vitrine al!" % [i + 1, str(V["makine"]).to_lower()]
 	if not mevcut.is_empty():
@@ -1104,6 +1339,7 @@ func _kaydet() -> void:
 		"surum": 1, "gun": gun, "zaman": zaman, "faz": faz, "kapanis": kapanis, "kademe": kademe,
 		"itibar": itibar, "yukseltmeler": yukseltmeler.keys(), "calisan": calisan, "fiyat": fiyat,
 		"stok": stok, "taze": taze, "slotlar": slotlar, "olay": olay.get("id", ""), "izinli": izinli, "g": g,
+		"kalite": kalite, "ozel": ozel,
 	}
 	var f := FileAccess.open(_kayit_yolu(), FileAccess.WRITE)
 	if f:
@@ -1134,7 +1370,7 @@ func _yukle() -> void:
 	if typeof(cl) == TYPE_DICTIONARY:
 		for r in calisan.keys():
 			calisan[r] = bool(cl.get(r, false))
-	for anahtar in ["fiyat", "stok", "taze"]:
+	for anahtar in ["fiyat", "stok", "taze", "kalite"]:
 		var src = d.get(anahtar, {})
 		if typeof(src) != TYPE_DICTIONARY:
 			continue
@@ -1148,6 +1384,8 @@ func _yukle() -> void:
 						stok[uid] = maxi(0, int(src[uid]))
 					"taze":
 						taze[uid] = clampf(float(src[uid]), 0.0, 100.0)
+					"kalite":
+						kalite[uid] = clampf(float(src[uid]), 0.0, 1.0)
 	slotlar = []
 	var sl = d.get("slotlar", [])
 	if typeof(sl) == TYPE_ARRAY:
@@ -1160,11 +1398,19 @@ func _yukle() -> void:
 					yeni[k] = s[k]
 			yeni["asama"] = int(yeni["asama"])
 			yeni["tik"] = int(yeni["tik"])
+			yeni["kalite"] = float(s.get("kalite", -1.0))
 			if str(yeni["urun"]) != "" and urun(str(yeni["urun"])).is_empty():
 				yeni = _bos_slot()
 			slotlar.append(yeni)
 	_slot_duzelt()
 	olay = OlaylarS.bul(str(d.get("olay", "")))
+	var oz = d.get("ozel", null)
+	if typeof(oz) == TYPE_DICTIONARY:
+		ozel = oz
+		if ozel.has("toplu") and typeof(ozel["toplu"]) != TYPE_DICTIONARY:
+			ozel.erase("toplu")
+	else:
+		_ozel_kur()                     # eski kayıt: bugünün durumunu üret
 	izinli = str(d.get("izinli", ""))
 	var gg = d.get("g", {})
 	if typeof(gg) == TYPE_DICTIONARY:

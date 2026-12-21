@@ -33,6 +33,7 @@ var manav_acik: bool = false
 var dukkan_gun := {"cay": 0, "manav": 0}  # her dükkanın kaç gün geçirdiği
 var dukkan_gun_max: int = 0               # dünya bu sayıyı geçen ilk dükkanla ilerler
 var oyuncu_adi: String = "Sen"
+var baslangic: String = ""                # oyuna başlanan gerçek tarih
 var cark_son: String = ""                 # son çark çevrilen gerçek tarih (YYYY-MM-DD)
 var cark_talep_gun: int = 0               # çarktan gelen müşteri bonusu (kalan gün)
 var rakipler: Array = []
@@ -106,7 +107,7 @@ func net_deger() -> float:
 
 func haber(metin: String) -> void:
 	haberler.push_front(metin)
-	while haberler.size() > 8:
+	while haberler.size() > 30:
 		haberler.pop_back()
 
 
@@ -245,6 +246,7 @@ func kaydet() -> void:
 		"altin_gecmis": altin_gecmis, "manav_acik": manav_acik,
 		"dukkan_gun": dukkan_gun, "dukkan_gun_max": dukkan_gun_max, "rakipler": rakipler,
 		"haberler": haberler, "rekorlar": rekorlar, "cark_son": cark_son, "cark_talep_gun": cark_talep_gun,
+		"oyuncu_adi": oyuncu_adi, "kayit_surum": 7, "baslangic": baslangic,
 	}
 	var f := FileAccess.open(KAYIT_YOLU, FileAccess.WRITE)
 	if f:
@@ -308,6 +310,10 @@ func yukle() -> void:
 		haberler.append(str(h))
 	cark_son = str(d.get("cark_son", ""))
 	cark_talep_gun = int(d.get("cark_talep_gun", 0))
+	baslangic = str(d.get("baslangic", ""))
+	oyuncu_adi = str(d.get("oyuncu_adi", "Sen")).strip_edges().substr(0, 16)
+	if oyuncu_adi == "":
+		oyuncu_adi = "Sen"
 	var rc: Dictionary = d.get("rekorlar", {})
 	for k in rekorlar.keys():
 		rekorlar[k] = float(rc.get(k, rekorlar[k]))

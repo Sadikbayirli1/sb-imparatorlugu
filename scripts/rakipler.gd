@@ -22,7 +22,7 @@ func yenile() -> void:
 		var r: Dictionary = d.rakipler[i]
 		if r["dukkan"] == "":
 			continue
-		var tur := "Çay ocağı rakibi" if r["dukkan"] == "cay" else "Manav rakibi"
+		var tur := "%s rakibi" % preload("res://scripts/dveri.gd").ad(str(r["dukkan"]))
 		var durum := ""
 		var renk := UI.SOLUK
 		if r["acildi"]:

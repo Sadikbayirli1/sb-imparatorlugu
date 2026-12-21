@@ -2,6 +2,7 @@ extends Control
 ## Yeni dükkanların sahnesi: duvar, tente, tabela, tezgah, vitrin, müşteri ve konuşma balonu.
 
 const IK := preload("res://scripts/uikon.gd")
+const GunS := preload("res://scripts/gunisigi.gd")
 
 var dukkan = null
 
@@ -24,10 +25,11 @@ func _draw() -> void:
 	var alt := 532.0
 	var seyyar: bool = str(dukkan.V["tema"]) == "kafe" and dukkan.kademe == 0
 	var luks: bool = str(dukkan.V["tema"]) == "kafe" and dukkan.kademe == 2
+	var gf := _gun_f()
+	var karanlik := GunS.karanlik(gf)
 	if seyyar:
 		# gökyüzü, kaldırım ve seyyar araba
-		draw_rect(Rect2(0, ust, 720, alt - ust), Color(0.55, 0.78, 0.95))
-		draw_circle(Vector2(620, ust + 50), 30, Color(1.0, 0.92, 0.45))
+		GunS.gok_ciz(self, Rect2(0, ust, 720, alt - ust), gf, t)
 		for i in range(4):
 			var bx := 20.0 + i * 180.0
 			draw_rect(Rect2(bx, ust + 80, 150, 260), Color(0.70, 0.62, 0.58).darkened(0.1 * (i % 2)))
@@ -48,6 +50,12 @@ func _draw() -> void:
 		draw_string(font, Vector2(380, alt - 120), "KAHVE", HORIZONTAL_ALIGNMENT_CENTER, 240, 34, Color(0.98, 0.92, 0.75))
 	else:
 		draw_rect(Rect2(0, ust, 720, alt - ust), tm["duvar"])
+		# v0.7: pencereden gökyüzü (gündüz-gece)
+		var pen := Rect2(30, ust + 160, 200, 170)
+		GunS.gok_ciz(self, pen, gf, t)
+		draw_rect(pen, Color(0.35, 0.22, 0.12), false, 8.0)
+		draw_line(Vector2(pen.position.x + pen.size.x * 0.5, pen.position.y), Vector2(pen.position.x + pen.size.x * 0.5, pen.end.y), Color(0.35, 0.22, 0.12), 5)
+		draw_line(Vector2(pen.position.x, pen.position.y + pen.size.y * 0.5), Vector2(pen.end.x, pen.position.y + pen.size.y * 0.5), Color(0.35, 0.22, 0.12), 5)
 		# raflar
 		for r in range(2):
 			draw_rect(Rect2(40, ust + 150 + r * 90, 640, 10), Color(0.45, 0.30, 0.18))
@@ -89,28 +97,83 @@ func _draw() -> void:
 	for k in range(5):
 		draw_string(font, Vector2(560 + k * 30, ust + 130), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1.0, 0.80, 0.20) if k < yildiz else Color(0.3, 0.3, 0.3, 0.6))
 
-	# müşteri ve sıra
+	# müşteri ve sıra (v0.7: yürüyerek gelir, tezgaha yürür, çıkarken mutlu ya da kızgın gider)
 	for k in range(dukkan.kuyruk.size()):
 		var q: Dictionary = dukkan.kuyruk[k]
-		IK.insan(self, Vector2(40 + k * 34, alt - 92), int(q["tip"]), 0.45)
+		var gk := clampf(float(q.get("gt", 1.0)) * 1.5, 0.0, 1.0)
+		var hx := lerpf(-60.0, 40.0 + k * 34.0, 1.0 - pow(1.0 - gk, 3.0))
+		var adim := sin(t * 10.0 + k) * 3.0 * (1.0 - gk)
+		IK.insan(self, Vector2(hx, alt - 92 + adim), int(q["tip"]), 0.45)
+		if bool(q.get("ozel", false)):
+			draw_string(font, Vector2(hx - 30, alt - 150), "TOPLU", HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(0.4, 0.8, 1.0))
+	for c in dukkan.cikanlar:
+		var ct := float(c["t"])
+		var cx := 200.0 + ct * 420.0
+		var cy := alt - 92 + absf(sin(ct * 14.0)) * -6.0
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var a := clampf(1.6 - ct, 0.0, 1.0)
+		IK.insan(self, Vector2(cx, cy), int(c["tip"]), 0.8)
+		if bool(c["mutlu"]):
+			_kalp(Vector2(cx, cy - 120 - ct * 30.0), Color(0.95, 0.25, 0.35, a))
+			var u0: Dictionary = dukkan.urun(str(c["urun"]))
+			if not u0.is_empty():
+				IK.ciz(self, u0["sekil"], u0["renk"], Vector2(cx + 30, cy - 50), 1.2)
+		else:
+			draw_string(font, Vector2(cx - 30, cy - 120), "!!", HORIZONTAL_ALIGNMENT_CENTER, 60, 40, Color(0.95, 0.25, 0.20, a))
 	if not dukkan.mevcut.is_empty():
 		var m: Dictionary = dukkan.mevcut
-		var sallan := sin(t * 3.0) * 2.0
-		IK.insan(self, Vector2(200, alt - 92 + sallan), int(m["tip"]), 1.0)
-		# balon
-		var bb := StyleBoxFlat.new()
-		bb.bg_color = Color(1, 0.98, 0.94)
-		bb.set_corner_radius_all(18)
-		draw_style_box(bb, Rect2(290, ust + 150, 400, 130))
-		draw_colored_polygon(PackedVector2Array([Vector2(300, ust + 240), Vector2(300, ust + 270), Vector2(250, ust + 250)]), Color(1, 0.98, 0.94))
-		var u2: Dictionary = dukkan.urun(m["urun"])
-		IK.ciz(self, u2["sekil"], u2["renk"], Vector2(340, ust + 200), 1.8)
-		draw_string(font, Vector2(385, ust + 195), "%d × %s" % [int(m["adet"]), u2["ad"]], HORIZONTAL_ALIGNMENT_LEFT, 300, 28, Color(0.30, 0.18, 0.10))
-		var var_mi: bool = int(dukkan.stok[m["urun"]]) >= int(m["adet"])
-		draw_string(font, Vector2(385, ust + 228), "Vitrinde var" if var_mi else "Vitrinde yok!", HORIZONTAL_ALIGNMENT_LEFT, 300, 19, Color(0.2, 0.55, 0.2) if var_mi else Color(0.8, 0.2, 0.15))
+		var ge: float = dukkan.gelis
+		var e := 1.0 - pow(1.0 - ge, 3.0)
+		var mx := lerpf(60.0, 200.0, e)
+		var sallan := sin(t * 3.0) * 2.0 if ge >= 1.0 else absf(sin(t * 12.0)) * -6.0
+		IK.insan(self, Vector2(mx, alt - 92 + sallan), int(m["tip"]), lerpf(0.5, 1.0, e))
 		var oran := clampf(float(m["sabir"]) / float(m["sabir_max"]), 0.0, 1.0)
-		draw_rect(Rect2(310, ust + 250, 360, 14), Color(0.85, 0.80, 0.75))
-		draw_rect(Rect2(310, ust + 250, 360 * oran, 14), Color(0.30, 0.75, 0.30).lerp(Color(0.85, 0.20, 0.15), 1.0 - oran))
+		# ruh hali: kafanın üstünde
+		var yz := Vector2(mx + 40, alt - 230)
+		var yr := Color(0.35, 0.85, 0.35).lerp(Color(0.95, 0.25, 0.15), 1.0 - oran)
+		draw_circle(yz, 16, yr)
+		draw_circle(yz + Vector2(-5, -3), 2.5, Color(0.1, 0.05, 0.02))
+		draw_circle(yz + Vector2(5, -3), 2.5, Color(0.1, 0.05, 0.02))
+		if oran > 0.5:
+			draw_arc(yz + Vector2(0, 2), 7, 0.3, PI - 0.3, 8, Color(0.1, 0.05, 0.02), 2)
+		else:
+			draw_arc(yz + Vector2(0, 10), 7, PI + 0.3, TAU - 0.3, 8, Color(0.1, 0.05, 0.02), 2)
+		if oran < 0.3:
+			draw_circle(yz + Vector2(14, -14), 4, Color(0.6, 0.85, 1.0, 0.5 + 0.5 * sin(t * 8.0)))
+		if ge >= 0.9:
+			# balon
+			var bb := StyleBoxFlat.new()
+			bb.bg_color = Color(1, 0.98, 0.94)
+			bb.set_corner_radius_all(18)
+			if bool(m.get("ozel", false)):
+				bb.border_color = Color(0.3, 0.7, 1.0)
+				bb.set_border_width_all(5)
+			draw_style_box(bb, Rect2(290, ust + 150, 400, 130))
+			draw_colored_polygon(PackedVector2Array([Vector2(300, ust + 240), Vector2(300, ust + 270), Vector2(250, ust + 250)]), Color(1, 0.98, 0.94))
+			var u2: Dictionary = dukkan.urun(m["urun"])
+			IK.ciz(self, u2["sekil"], u2["renk"], Vector2(340, ust + 200), 1.8 + 0.1 * sin(t * 4.0))
+			draw_string(font, Vector2(385, ust + 195), "%d × %s" % [int(m["adet"]), u2["ad"]], HORIZONTAL_ALIGNMENT_LEFT, 300, 28, Color(0.30, 0.18, 0.10))
+			var var_mi: bool = int(dukkan.stok[m["urun"]]) >= int(m["adet"])
+			draw_string(font, Vector2(385, ust + 228), ("TOPLU SİPARİŞ · " if bool(m.get("ozel", false)) else "") + ("Vitrinde var" if var_mi else "Vitrinde yok!"), HORIZONTAL_ALIGNMENT_LEFT, 300, 19, Color(0.2, 0.55, 0.2) if var_mi else Color(0.8, 0.2, 0.15))
+			draw_rect(Rect2(310, ust + 250, 360, 14), Color(0.85, 0.80, 0.75))
+			draw_rect(Rect2(310, ust + 250, 360 * oran, 14), Color(0.30, 0.75, 0.30).lerp(Color(0.85, 0.20, 0.15), 1.0 - oran))
+
+	# v0.7: dükkana özgü günlük durum rozeti (termometre, maç, fırtına, düğün...)
+	if not dukkan.ozel.is_empty():
+		var oz: Dictionary = dukkan.ozel
+		var rb := StyleBoxFlat.new()
+		rb.bg_color = Color(0.08, 0.05, 0.04, 0.80)
+		rb.set_corner_radius_all(14)
+		draw_style_box(rb, Rect2(470, ust + 6, 240, 40))
+		var ikon := "★"
+		if oz.has("sicaklik"):
+			var T := float(oz["sicaklik"])
+			var tr := Color(0.3, 0.6, 1.0).lerp(Color(1.0, 0.3, 0.2), clampf((T - 5.0) / 30.0, 0.0, 1.0))
+			draw_rect(Rect2(482, ust + 12, 8, 24), Color(0.9, 0.9, 0.9))
+			draw_rect(Rect2(482, ust + 12 + 24 * (1.0 - clampf(T / 40.0, 0.0, 1.0)), 8, 24 * clampf(T / 40.0, 0.0, 1.0)), tr)
+			draw_circle(Vector2(486, ust + 38), 7, tr)
+			ikon = ""
+		draw_string(font, Vector2(500 if ikon == "" else 480, ust + 34), (ikon + " " if ikon != "" else "") + str(oz["ad"]), HORIZONTAL_ALIGNMENT_LEFT, 220, 18, Color(1, 0.93, 0.7))
 
 	# tezgah ve vitrin camı
 	draw_rect(Rect2(0, alt - 92, 720, 92), tm["tezgah"])
@@ -133,6 +196,30 @@ func _draw() -> void:
 		x += 52.0
 	if x == 280.0:
 		draw_string(font, Vector2(250, alt - 38), "Vitrin boş", HORIZONTAL_ALIGNMENT_CENTER, 460, 22, Color(0.25, 0.20, 0.18))
+	# v0.7: gece karanlığı ve sıcak lamba ışıkları
+	if karanlik > 0.02:
+		draw_rect(Rect2(0, ust, 720, alt - ust), Color(0.02, 0.03, 0.10, karanlik))
+		for k in range(3):
+			var lx := 180.0 + k * 180.0
+			var la := karanlik * (0.9 + 0.1 * sin(t * 3.0 + k))
+			draw_line(Vector2(lx, ust + 40), Vector2(lx, ust + 70), Color(0.2, 0.2, 0.2), 3)
+			draw_circle(Vector2(lx, ust + 80), 60, Color(1.0, 0.80, 0.40, la * 0.25))
+			draw_circle(Vector2(lx, ust + 78), 12, Color(1.0, 0.92, 0.6, minf(1.0, la * 2.0)))
 	if dukkan.faz != dukkan.Faz.ACIK:
-		draw_rect(Rect2(0, ust, 720, alt - ust), Color(0, 0, 0, 0.45))
+		draw_rect(Rect2(0, ust, 720, alt - ust), Color(0, 0, 0, 0.30))
 		draw_string(font, Vector2(0, ust + 240), "KAPALI", HORIZONTAL_ALIGNMENT_CENTER, 720, 56, Color(1, 0.9, 0.7))
+
+
+func _gun_f() -> float:
+	match int(dukkan.faz):
+		0:
+			return -0.1
+		2:
+			return 1.12
+	return clampf(float(dukkan.zaman) / float(dukkan.GUN_SURESI), 0.0, 1.1)
+
+
+func _kalp(p: Vector2, r: Color) -> void:
+	draw_circle(p + Vector2(-6, 0), 7, r)
+	draw_circle(p + Vector2(6, 0), 7, r)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-13, 2), p + Vector2(13, 2), p + Vector2(0, 16)]), r)

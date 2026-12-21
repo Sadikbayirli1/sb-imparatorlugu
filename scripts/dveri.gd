@@ -9,13 +9,15 @@ const SIRA := ["pastane", "kafe", "dondurma", "kuruyemis", "doner", "cicek", "ba
 const ROL_AD := {"tasiyici": "Taşır", "uretici": "Üretir", "satici": "Satar"}
 const ROL_ACIKLAMA := {
 	"tasiyici": "Biten ürünü hemen vitrine taşır, hiçbir şey yanmaz.",
-	"uretici": "Boş makineye en az kalan ürünü koyar, elle yapılan işi de kendisi yapar.",
+	"uretici": "Boş makineye en az kalan ürünü koyar, elle yapılan işi de kendisi yapar (iyi kalitede).",
 	"satici": "Müşteriye kendisi servis yapar. Hızlı satış için en önemli çalışan.",
 }
 
 const DUKKANLAR := {
 	"pastane": {
 		"ad": "S.B Pastane", "kisa": "Pastane", "kurulus": 3000.0, "tema": "pastane",
+		"mini": "ritim", "yogun": [[8.0, 11.0, 2.0], [15.5, 18.0, 1.4]], "ozel": "toplu",
+		"oynanis": "Sabah kahvaltı kalabalığı! Hamuru ritimle yoğur, fırını kaçırma. Günde bir kez toplu sipariş gelebilir.",
 		"aciklama": "Hamuru yoğur, mayalandır, fırına ver. Sıcak ürün kapış kapış gider, bayatlayan çöpe gider.",
 		"asamalar": ["Hamur", "Mayalanma", "Fırın"], "el": "YOĞUR", "el_tik": 6, "yanma": 18.0,
 		"makine": "FIRIN", "aralik": 4.5, "adet_max": 3, "sabir": 26.0, "vitrin": 30,
@@ -32,7 +34,7 @@ const DUKKANLAR := {
 		],
 		"yukseltmeler": [
 			{"id": "tabela", "ad": "Işıklı Tabela", "aciklama": "Gece gündüz parlayan tabela. Müşteri +%15.", "fiyat": 900.0, "etki": {"talep": 0.15}},
-			{"id": "mikser", "ad": "Hamur Makinesi", "aciklama": "Yoğurmak 3 dokunuş daha kısa, üretim %10 hızlı.", "fiyat": 1100.0, "etki": {"el": 3, "hiz": 0.10}},
+			{"id": "mikser", "ad": "Hamur Makinesi", "aciklama": "Yoğurma ritmi 3 vuruş kısalır, üretim %10 hızlı.", "fiyat": 1100.0, "etki": {"el": 3, "hiz": 0.10}},
 			{"id": "tepsi", "ad": "İkinci Fırın Rafı", "aciklama": "Fırına bir tepsi daha girer (+1 üretim yeri).", "fiyat": 1400.0, "etki": {"slot": 1}},
 			{"id": "vitrin", "ad": "Soğutmalı Vitrin", "aciklama": "Ürünler yarı hızda bayatlar, vitrine 15 adet daha sığar.", "fiyat": 1500.0, "etki": {"taze": 0.5, "kap": 15}},
 			{"id": "masa", "ad": "Oturma Köşesi", "aciklama": "Müşteri +%10, sabır +%30.", "fiyat": 1800.0, "etki": {"talep": 0.10, "sabir": 0.30}},
@@ -43,6 +45,8 @@ const DUKKANLAR := {
 	},
 	"kafe": {
 		"ad": "S.B Kafe", "kisa": "Kafe", "kurulus": 5000.0, "tema": "kafe",
+		"mini": "dok", "yogun": [[8.0, 10.0, 1.6], [15.0, 18.5, 1.5]], "ozel": "kafe",
+		"oynanis": "Kahveyi tam kıvamında dök: latte sanatı güzel olursa bahşiş iki katı. Kafede müşteri sabırlıdır.",
 		"aciklama": "Yolda seyyar kahve tezgahıyla başla, küçük kafeye, oradan lüks kafeye büyü.",
 		"asamalar": ["Öğütme", "Demleme"], "el": "ÖĞÜT", "el_tik": 4, "yanma": 0.0,
 		"makine": "MAKİNE", "aralik": 5.0, "adet_max": 2, "sabir": 24.0, "vitrin": 20,
@@ -65,7 +69,7 @@ const DUKKANLAR := {
 		],
 		"yukseltmeler": [
 			{"id": "termos", "ad": "Isıtmalı Termos", "aciklama": "İçecekler yarı hızda soğur.", "fiyat": 700.0, "etki": {"taze": 0.5}},
-			{"id": "degirmen", "ad": "Profesyonel Değirmen", "aciklama": "Öğütmek 2 dokunuş kısa, hazırlık %10 hızlı.", "fiyat": 800.0, "etki": {"el": 2, "hiz": 0.10}},
+			{"id": "degirmen", "ad": "Profesyonel Değirmen", "aciklama": "Daha az fincan dökersin, hazırlık %10 hızlı.", "fiyat": 800.0, "etki": {"el": 2, "hiz": 0.10}},
 			{"id": "menu", "ad": "Dijital Menü", "aciklama": "Pahalıya satış toleransı +%15.", "fiyat": 1200.0, "etki": {"tolerans": 0.15}},
 			{"id": "espresso", "ad": "Çift Gruplu Espresso", "aciklama": "+1 üretim yeri. Küçük Kafe gerekir.", "fiyat": 3500.0, "etki": {"slot": 1}, "kademe": 1},
 			{"id": "muzik", "ad": "Canlı Müzik Köşesi", "aciklama": "Müşteri +%15. Küçük Kafe gerekir.", "fiyat": 2500.0, "etki": {"talep": 0.15}, "kademe": 1},
@@ -75,6 +79,8 @@ const DUKKANLAR := {
 	},
 	"dondurma": {
 		"ad": "S.B Dondurmacı", "kisa": "Dondurmacı", "kurulus": 7500.0, "tema": "dondurma",
+		"mini": "sira", "yogun": [[13.0, 18.0, 1.8]], "ozel": "sicaklik",
+		"oynanis": "Tarifi ezberle, sırayla ekle. Hava sıcaksa kuyruk uzar, soğuksa azalır: termometreye bak!",
 		"aciklama": "Karıştır, makinede dondur, olgunlaştır. Maraş usulü dövme dondurma en pahalısı.",
 		"asamalar": ["Karışım", "Makine", "Olgunlaşma"], "el": "KARIŞTIR", "el_tik": 5, "yanma": 0.0,
 		"makine": "MAKİNE", "aralik": 4.5, "adet_max": 3, "sabir": 24.0, "vitrin": 36,
@@ -91,7 +97,7 @@ const DUKKANLAR := {
 			{"id": "semsiye", "ad": "Renkli Şemsiyeler", "aciklama": "Dışarıya masa ve şemsiye. Müşteri +%15.", "fiyat": 800.0, "etki": {"talep": 0.15}},
 			{"id": "dondurucu", "ad": "Derin Dondurucu Vitrin", "aciklama": "Dondurmalar yarı hızda erir, vitrine 20 top daha sığar.", "fiyat": 1400.0, "etki": {"taze": 0.5, "kap": 20}},
 			{"id": "kulah", "ad": "Çıtır Külah Makinesi", "aciklama": "Pahalıya satış toleransı +%15.", "fiyat": 1500.0, "etki": {"tolerans": 0.15}},
-			{"id": "mikser", "ad": "Endüstriyel Mikser", "aciklama": "Karıştırmak 2 dokunuş kısa, üretim %15 hızlı.", "fiyat": 1800.0, "etki": {"el": 2, "hiz": 0.15}},
+			{"id": "mikser", "ad": "Endüstriyel Mikser", "aciklama": "Tarif 2 malzeme kısalır, üretim %15 hızlı.", "fiyat": 1800.0, "etki": {"el": 2, "hiz": 0.15}},
 			{"id": "makine2", "ad": "İkinci Dondurma Makinesi", "aciklama": "+1 üretim yeri.", "fiyat": 2000.0, "etki": {"slot": 1}},
 			{"id": "dovme", "ad": "Maraş Dövme Tezgahı", "aciklama": "Maraş usulü dövme dondurma satmaya başlarsın.", "fiyat": 2200.0, "etki": {}},
 		],
@@ -99,6 +105,8 @@ const DUKKANLAR := {
 	},
 	"kuruyemis": {
 		"ad": "S.B Kuruyemiş", "kisa": "Kuruyemişçi", "kurulus": 10000.0, "tema": "kuruyemis",
+		"mini": "ayikla", "yogun": [[17.0, 20.0, 2.2]], "ozel": "mac",
+		"oynanis": "Taşları ve çürükleri ayıkla. Akşamüstü kalabalık; maç günü çekirdek ve leblebi uçar gider.",
 		"aciklama": "Ayıkla, kazanda kavur, soğut. Uzun dayanır ama fazla kavurursan yanar.",
 		"asamalar": ["Ayıklama", "Kavurma", "Soğutma"], "el": "AYIKLA", "el_tik": 5, "yanma": 15.0,
 		"makine": "KAZAN", "aralik": 5.0, "adet_max": 3, "sabir": 28.0, "vitrin": 40,
@@ -114,7 +122,7 @@ const DUKKANLAR := {
 		"yukseltmeler": [
 			{"id": "tabela", "ad": "Işıklı Tabela", "aciklama": "Müşteri +%15.", "fiyat": 900.0, "etki": {"talep": 0.15}},
 			{"id": "kavanoz", "ad": "Cam Kavanozlu Teşhir", "aciklama": "Ürünler yarı hızda bayatlar, müşteri +%5.", "fiyat": 1200.0, "etki": {"taze": 0.5, "talep": 0.05}},
-			{"id": "tuzlama", "ad": "Otomatik Tuzlama", "aciklama": "Ayıklama 2 dokunuş kısa, üretim %10 hızlı.", "fiyat": 1500.0, "etki": {"el": 2, "hiz": 0.10}},
+			{"id": "tuzlama", "ad": "Otomatik Tuzlama", "aciklama": "Ayıklanacak taş ve çürük azalır, üretim %10 hızlı.", "fiyat": 1500.0, "etki": {"el": 2, "hiz": 0.10}},
 			{"id": "tadim", "ad": "Tadım Tabağı", "aciklama": "Pahalıya satış toleransı +%20.", "fiyat": 1600.0, "etki": {"tolerans": 0.20}},
 			{"id": "kazan2", "ad": "İkinci Kavurma Kazanı", "aciklama": "+1 üretim yeri.", "fiyat": 2500.0, "etki": {"slot": 1}},
 			{"id": "paket", "ad": "Hediye Paketi Bölümü", "aciklama": "Lüks karışık paket satmaya başlarsın.", "fiyat": 2600.0, "etki": {}},
@@ -123,6 +131,8 @@ const DUKKANLAR := {
 	},
 	"doner": {
 		"ad": "S.B Dönerci", "kisa": "Dönerci", "kurulus": 14000.0, "tema": "doner",
+		"mini": "kes", "yogun": [[11.5, 14.0, 2.6], [18.0, 20.0, 1.4]], "ozel": "ogle",
+		"oynanis": "Döner kızarınca kes! Öğle saatinde müşteriler grup grup gelir, sabırları azdır.",
 		"aciklama": "Eti hazırla, ocakta pişir, dürüm sar. Öğle saatinde kuyruk biter mi?",
 		"asamalar": ["Hazırlık", "Ocak"], "el": "DOĞRA", "el_tik": 5, "yanma": 15.0,
 		"makine": "OCAK", "aralik": 4.5, "adet_max": 2, "sabir": 22.0, "vitrin": 30,
@@ -137,7 +147,7 @@ const DUKKANLAR := {
 		],
 		"yukseltmeler": [
 			{"id": "sos", "ad": "Özel Sos Tarifi", "aciklama": "Pahalıya satış toleransı +%20.", "fiyat": 2000.0, "etki": {"tolerans": 0.20}},
-			{"id": "bicak", "ad": "Elektrikli Döner Bıçağı", "aciklama": "Doğramak 2 dokunuş kısa, pişirme %15 hızlı.", "fiyat": 2200.0, "etki": {"el": 2, "hiz": 0.15}},
+			{"id": "bicak", "ad": "Elektrikli Döner Bıçağı", "aciklama": "Daha az kesimle biter, pişirme %15 hızlı.", "fiyat": 2200.0, "etki": {"el": 2, "hiz": 0.15}},
 			{"id": "tava", "ad": "İskender Tereyağ Tavası", "aciklama": "İskender satmaya başlarsın.", "fiyat": 3000.0, "etki": {}},
 			{"id": "ocak2", "ad": "İkinci Döner Ocağı", "aciklama": "+1 üretim yeri.", "fiyat": 3500.0, "etki": {"slot": 1}},
 			{"id": "masa", "ad": "Salon Masaları", "aciklama": "Müşteri +%20, sabır +%30.", "fiyat": 4000.0, "etki": {"talep": 0.20, "sabir": 0.30}},
@@ -147,6 +157,8 @@ const DUKKANLAR := {
 	},
 	"cicek": {
 		"ad": "S.B Çiçekçi", "kisa": "Çiçekçi", "kurulus": 18000.0, "tema": "cicek",
+		"mini": "buket", "yogun": [[10.0, 13.0, 1.3], [16.5, 19.0, 1.6]], "ozel": "ozelgun",
+		"oynanis": "Buketi siparişteki renklere göre diz. Özel günlerde ve düğün siparişlerinde kazanç katlanır.",
 		"aciklama": "Çiçekleri düzenle, paketle. Kesme çiçek çabuk solar, saksılar uzun yaşar.",
 		"asamalar": ["Düzenleme", "Paketleme"], "el": "DÜZENLE", "el_tik": 6, "yanma": 0.0,
 		"makine": "MASA", "aralik": 6.0, "adet_max": 1, "sabir": 30.0, "vitrin": 24,
@@ -160,7 +172,7 @@ const DUKKANLAR := {
 			{"id": "aranjman", "ad": "Aranjman Sepeti", "malzeme": 450.0, "adet": 4, "sure": [8.0, 12.0], "fiyat": 220.0, "raf": 3.0, "pop": 1, "renk": Color(0.98, 0.70, 0.30), "sekil": "buket", "gerek": "atolye"},
 		],
 		"yukseltmeler": [
-			{"id": "kurdele", "ad": "Kurdele ve Ambalaj Seti", "aciklama": "Düzenleme 2 dokunuş kısa, paketleme %10 hızlı.", "fiyat": 1500.0, "etki": {"el": 2, "hiz": 0.10}},
+			{"id": "kurdele", "ad": "Kurdele ve Ambalaj Seti", "aciklama": "Buket 2 çiçek kısalır, paketleme %10 hızlı.", "fiyat": 1500.0, "etki": {"el": 2, "hiz": 0.10}},
 			{"id": "vitrin", "ad": "Çiçekli Vitrin", "aciklama": "Müşteri +%20.", "fiyat": 2500.0, "etki": {"talep": 0.20}},
 			{"id": "masa2", "ad": "İkinci Tasarım Masası", "aciklama": "+1 üretim yeri.", "fiyat": 3000.0, "etki": {"slot": 1}},
 			{"id": "sogukoda", "ad": "Soğuk Oda", "aciklama": "Çiçekler yarı hızda solar, vitrine 12 adet daha sığar.", "fiyat": 3500.0, "etki": {"taze": 0.5, "kap": 12}},
@@ -171,6 +183,8 @@ const DUKKANLAR := {
 	},
 	"balik": {
 		"ad": "S.B Balık Restoranı", "kisa": "Balık Restoranı", "kurulus": 25000.0, "tema": "balik",
+		"mini": "ovala", "yogun": [[12.0, 14.0, 1.4], [17.5, 20.0, 2.4]], "ozel": "hava",
+		"oynanis": "Pulları kazı, ızgarada yakma. Akşam yemeği kalabalığı büyük; fırtınada balık pahalı, bereketli avda ucuz.",
 		"aciklama": "Balığı temizle, ızgarada pişir. En pahalı menü, ama ızgarada unutursan kömür olur.",
 		"asamalar": ["Temizleme", "Izgara"], "el": "TEMİZLE", "el_tik": 6, "yanma": 12.0,
 		"makine": "IZGARA", "aralik": 5.5, "adet_max": 2, "sabir": 26.0, "vitrin": 30,
@@ -185,7 +199,7 @@ const DUKKANLAR := {
 			{"id": "somon", "ad": "Somon Izgara", "malzeme": 800.0, "adet": 6, "sure": [6.0, 20.0], "fiyat": 290.0, "raf": 0.8, "pop": 1, "renk": Color(0.98, 0.55, 0.40), "sekil": "balik", "gerek": "somon"},
 		],
 		"yukseltmeler": [
-			{"id": "sef", "ad": "Şef Bıçak Seti", "aciklama": "Temizlemek 3 dokunuş kısa, ızgara %10 hızlı.", "fiyat": 3500.0, "etki": {"el": 3, "hiz": 0.10}},
+			{"id": "sef", "ad": "Şef Bıçak Seti", "aciklama": "Daha geniş kazıyıcı: pullar çabuk biter, ızgara %10 hızlı.", "fiyat": 3500.0, "etki": {"el": 3, "hiz": 0.10}},
 			{"id": "buz", "ad": "Buzlu Balık Tezgahı", "aciklama": "Yemekler yarı hızda soğur, vitrine 15 tabak daha sığar.", "fiyat": 4000.0, "etki": {"taze": 0.5, "kap": 15}},
 			{"id": "fasil", "ad": "Canlı Fasıl", "aciklama": "Müşteri +%15, pahalıya satış toleransı +%10.", "fiyat": 5000.0, "etki": {"talep": 0.15, "tolerans": 0.10}},
 			{"id": "izgara2", "ad": "İkinci Mangal", "aciklama": "+1 üretim yeri.", "fiyat": 6000.0, "etki": {"slot": 1}},

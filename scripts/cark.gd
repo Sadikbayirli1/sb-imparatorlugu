@@ -24,6 +24,8 @@ var sonuc_lbl: Label
 var cevir_btn: Button
 var kapat_btn: Button
 var kazanilan: int = -1
+var reklam_btn: Button
+var son_dilim: int = -1
 
 
 func kur(a) -> void:
@@ -37,7 +39,23 @@ func kur(a) -> void:
 	cevir_btn.pressed.connect(cevir)
 	kapat_btn = UI.buton(self, "◀ ANA MENÜ", Rect2(160, 1146, 400, 100), Color(0.45, 0.30, 0.18), 30)
 	kapat_btn.pressed.connect(_kapat)
+	reklam_btn = UI.buton(self, "▶ REKLAM İZLE: EK ÇEVİRME", Rect2(110, 1020, 500, 110), Color(0.25, 0.45, 0.75), 28)
+	reklam_btn.pressed.connect(_reklam)
 	visible = false
+
+
+func _hak() -> bool:
+	return hak_var(ana.dunya) or ana.ilerleme.ekstra_cark_hak
+
+
+func _reklam() -> void:
+	ana.reklam.odullu_goster("cark", func(ok):
+		if ok:
+			ana.ilerleme.ekstra_cark = Time.get_date_string_from_system()
+			ana.ilerleme.ekstra_cark_hak = true
+			ana.ilerleme.kaydet()
+			kazanilan = -1
+		_durum())
 
 
 static func hak_var(dunya) -> bool:
@@ -53,18 +71,21 @@ func ac() -> void:
 
 
 func _durum() -> void:
-	var hak := hak_var(ana.dunya)
+	var hak := _hak()
 	cevir_btn.disabled = not hak or donuyor
+	cevir_btn.visible = hak or donuyor or not ana.ilerleme.ekstra_cark_alinabilir() or not ana.reklam.hazir()
+	reklam_btn.visible = not cevir_btn.visible
 	kapat_btn.disabled = donuyor
 	if kazanilan < 0:
-		sonuc_lbl.text = "Çevirmeye hazır!" if hak else "Bugünkü hakkını kullandın. Yarın gel!"
+		sonuc_lbl.text = "Çevirmeye hazır!" if hak else ("Bugünkü hakkını kullandın. Reklamla bir hak daha alabilirsin!" if reklam_btn.visible else "Bugünkü hakkını kullandın. Yarın gel!")
 		sonuc_lbl.add_theme_color_override("font_color", UI.SARI if hak else UI.SOLUK)
 
 
 func cevir() -> void:
 	var d = ana.dunya
-	if donuyor or not hak_var(d):
+	if donuyor or not _hak():
 		return
+	var ekstra := not hak_var(d)
 	var top := 0
 	for o in ODULLER:
 		top += int(o["agirlik"])
@@ -76,7 +97,11 @@ func cevir() -> void:
 			kazanilan = i
 			break
 	# ödül hemen yazılır: uygulama kapansa bile kaybolmaz
-	d.cark_son = Time.get_date_string_from_system()
+	if ekstra:
+		ana.ilerleme.ekstra_cark_hak = false
+	else:
+		d.cark_son = Time.get_date_string_from_system()
+	ana.ilerleme.olay("cark")
 	var o: Dictionary = ODULLER[kazanilan]
 	match str(o["tur"]):
 		"para":
@@ -111,6 +136,12 @@ func _bitti() -> void:
 		ek = " (2 gün bütün dükkanlarda)"
 	sonuc_lbl.text = "KAZANDIN: %s%s" % [str(o["ad"]).replace("\n", " "), ek]
 	sonuc_lbl.add_theme_color_override("font_color", UI.YESIL)
+	ana.fx.konfeti(Vector2(360, 560), 120)
+	ana.fx.halka(Vector2(360, 560), Color(1, 0.9, 0.5), 320.0, 0.7)
+	ana.fx.parla(Color(1, 0.95, 0.7), 0.3)
+	ana.titret(90)
+	if str(o["tur"]) == "para":
+		ana.fx.para_uc(Vector2(360, 560), 12, Vector2(360, 60))
 	_durum()
 
 
@@ -161,3 +192,8 @@ func _draw() -> void:
 func _process(_d: float) -> void:
 	if visible:
 		queue_redraw()
+		if donuyor:
+			var dilim := int(floor(fposmod(-aci, TAU) / (TAU / float(ODULLER.size()))))
+			if dilim != son_dilim:
+				son_dilim = dilim
+				ana.titret(8)

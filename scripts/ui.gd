@@ -74,6 +74,14 @@ static func buton(ebeveyn: Node, metin: String, rect: Rect2, renk: Color, boyut:
 	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.40))
 	renk_ayarla(b, renk)
+	# v0.7: basınca hafifçe içe göçer, bırakınca yaylanır
+	b.button_down.connect(func():
+		b.pivot_offset = b.size * 0.5
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2(0.93, 0.93), 0.06))
+	b.button_up.connect(func():
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
 	ebeveyn.add_child(b)
 	return b
 

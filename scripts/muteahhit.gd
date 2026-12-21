@@ -71,7 +71,7 @@ func _a(id: String) -> Dictionary:
 
 
 func arsa_fiyati(id: String) -> float:
-	return round(float(_a(id)["fiyat"]) * endeks)
+	return roundf(float(_a(id)["fiyat"]) * endeks)
 
 
 func maliyet(pid: String, ekip: String) -> Dictionary:
@@ -79,12 +79,12 @@ func maliyet(pid: String, ekip: String) -> Dictionary:
 	var e: Dictionary = EKIPLER[ekip]
 	var malz := float(p["malzeme"]) * endeks
 	var isc := float(p["iscilik"]) * float(e["iscilik"])
-	return {"malzeme": round(malz), "iscilik": round(isc), "toplam": round(malz + isc), "sure": float(p["sure"]) * float(e["sure"])}
+	return {"malzeme": roundf(malz), "iscilik": roundf(isc), "toplam": roundf(malz + isc), "sure": float(p["sure"]) * float(e["sure"])}
 
 
 func tahmini_deger(id: String, pid: String, toplam: float, alis: float) -> float:
 	var p: Dictionary = PROJELER[pid]
-	return round((alis + toplam) * float(p["kar"]) * float(_a(id)["prim"]) * endeks / maxf(_endeks_alis(id), 0.5))
+	return roundf((alis + toplam) * float(p["kar"]) * float(_a(id)["prim"]) * endeks / maxf(_endeks_alis(id), 0.5))
 
 
 # inşaat değeri endeksle oynar: başladığın günkü endekse göre bugünkü fark
@@ -94,7 +94,7 @@ func _endeks_alis(id: String) -> float:
 
 func guncel_deger(id: String) -> float:
 	var k: Dictionary = arsa[id]
-	return round(float(k["deger"]) * endeks / maxf(float(k.get("endeks0", endeks)), 0.5))
+	return roundf(float(k["deger"]) * endeks / maxf(float(k.get("endeks0", endeks)), 0.5))
 
 
 func varlik_degeri() -> float:
@@ -150,6 +150,9 @@ func _process(delta: float) -> void:
 				k["durum"] = "hazir"
 				bitti_biri = true
 				ana.dunya.haber("İnşaat bitti: %s (%s). Satabilir ya da kiralayabilirsin." % [PROJELER[k["proje"]]["ad"], x["ad"]])
+				ana.ilerleme.olay("insaat")
+				if ana.fx != null:
+					ana.fx.toast("İNŞAAT BİTTİ!", "%s hazır: sat ya da kirala." % PROJELER[k["proje"]]["ad"], Color(0.55, 0.80, 1.0), "▣")
 	if ciz != null and secili != "":
 		_ciz_guncelle()
 	if bitti_biri:
@@ -174,7 +177,7 @@ func gun_gecti() -> void:
 	for x in ARSALAR:
 		var k: Dictionary = arsa[x["id"]]
 		if str(k["durum"]) == "kirada":
-			kira += round(guncel_deger(x["id"]) * KIRA_ORAN)
+			kira += roundf(guncel_deger(x["id"]) * KIRA_ORAN)
 	if kira > 0.0:
 		ana.dunya.gelir(kira)
 		ana.dunya.haber("Kira geliri: %s yattı." % ana._para_metni(kira))
@@ -200,7 +203,7 @@ func arsa_sat(id: String) -> void:
 	var k: Dictionary = arsa[id]
 	if str(k["durum"]) != "bos":
 		return
-	var f := round(float(k["alis"]) * endeks / maxf(float(k.get("endeks_arsa", 1.0)), 0.5) * ARSA_SATIS)
+	var f := roundf(float(k["alis"]) * endeks / maxf(float(k.get("endeks_arsa", 1.0)), 0.5) * ARSA_SATIS)
 	ana.dunya.gelir(f)
 	toplam_kar += f - float(k["alis"])
 	arsa[id] = _bos_kayit()
@@ -223,8 +226,10 @@ func insaat_basla(id: String, pid: String, ekip: String) -> void:
 	k["sure"] = float(m["sure"])
 	k["maliyet"] = float(m["toplam"])
 	k["endeks0"] = endeks
-	k["deger"] = round((float(k["alis"]) + float(m["toplam"])) * float(PROJELER[pid]["kar"]) * float(_a(id)["prim"]))
+	k["deger"] = roundf((float(k["alis"]) + float(m["toplam"])) * float(PROJELER[pid]["kar"]) * float(_a(id)["prim"]))
 	ana.dunya.haber("İnşaat başladı: %s, %s." % [PROJELER[pid]["ad"], _a(id)["ad"]])
+	ana.fx.sars(5.0)
+	ana.fx.duman(Vector2(360, 420), 14)
 	_bitti_islem()
 
 
@@ -232,11 +237,15 @@ func bina_sat(id: String) -> void:
 	var k: Dictionary = arsa[id]
 	if str(k["durum"]) != "hazir" and str(k["durum"]) != "kirada":
 		return
-	var v := round(guncel_deger(id) * (1.0 - SATIS_KESINTI))
+	var v := roundf(guncel_deger(id) * (1.0 - SATIS_KESINTI))
 	ana.dunya.gelir(v)
 	var kar := v - float(k["alis"]) - float(k["maliyet"])
 	toplam_kar += kar
 	ana.dunya.haber("%s satıldı: %s (kâr %s)." % [PROJELER[k["proje"]]["ad"], ana._para_metni(v), ana._para_metni(kar)])
+	ana.fx.para_uc(Vector2(360, 500), 14, Vector2(360, 90))
+	ana.fx.yazi(Vector2(360, 460), "+" + ana._para_metni(v), Color(0.5, 1.0, 0.5), 46)
+	ana.fx.konfeti(Vector2(360, 400), 80)
+	ana.titret(60)
 	arsa[id] = _bos_kayit()
 	secili = ""
 	_bitti_islem()
@@ -307,7 +316,7 @@ func _liste() -> void:
 				ek = "BİTTİ · değeri %s · sat ya da kirala!" % ana._para_metni(guncel_deger(id))
 				renk = UI.YESIL
 			"kirada":
-				ek = "KİRADA · günlük %s kira" % ana._para_metni(round(guncel_deger(id) * KIRA_ORAN))
+				ek = "KİRADA · günlük %s kira" % ana._para_metni(roundf(guncel_deger(id) * KIRA_ORAN))
 				renk = UI.YESIL
 		var c := kart(160, x["ad"], "%d m² · İzin: %s" % [int(x["m2"]), ", ".join(izinler)], ek, renk)
 		if durum == "satilik":
@@ -342,7 +351,7 @@ func _detay(id: String) -> void:
 	var durum := str(a["durum"])
 	match durum:
 		"bos":
-			var sat_f := round(float(a["alis"]) * endeks / maxf(float(a.get("endeks_arsa", 1.0)), 0.5) * ARSA_SATIS)
+			var sat_f := roundf(float(a["alis"]) * endeks / maxf(float(a.get("endeks_arsa", 1.0)), 0.5) * ARSA_SATIS)
 			var c := kart(110, "Boş arsa", "Alış: %s. Şimdi satarsan %s alırsın." % [ana._para_metni(float(a["alis"])), ana._para_metni(sat_f)], "")
 			dugme(c, "ARSAYI SAT", Rect2(450, 30, 186, 50), Color(0.55, 0.33, 0.18), arsa_sat.bind(id))
 			UI.etiket(liste, "PROJE SEÇ (fiyatlar bugünkü endeksle)", 20, UI.GOLD, Rect2(0, 0, 650, 34), HORIZONTAL_ALIGNMENT_LEFT)
@@ -363,13 +372,13 @@ func _detay(id: String) -> void:
 		"hazir", "kirada":
 			var p2: Dictionary = PROJELER[a["proje"]]
 			var deger := guncel_deger(id)
-			var net := round(deger * (1.0 - SATIS_KESINTI))
+			var net := roundf(deger * (1.0 - SATIS_KESINTI))
 			var kar := net - float(a["alis"]) - float(a["maliyet"])
 			var c2 := kart(200, p2["ad"], "Değer: %s (endeks %.2f)\nSatarsan eline geçen: %s (vergi+emlakçı %%%d)\nToplam maliyet: %s" % [
 				ana._para_metni(deger), endeks, ana._para_metni(net), int(SATIS_KESINTI * 100.0), ana._para_metni(float(a["alis"]) + float(a["maliyet"]))],
 				"Satış kârı: %s" % ana._para_metni(kar), UI.YESIL if kar >= 0.0 else UI.KIRMIZI)
 			c2.custom_minimum_size.y = 200
-			var k2 := kart(150, "Kira", "Kiraya verirsen her gün %s kira gelir. Kiradayken de satabilirsin." % ana._para_metni(round(deger * KIRA_ORAN)), "Durum: %s" % ("KİRADA" if durum == "kirada" else "boş, satışta"))
+			var k2 := kart(150, "Kira", "Kiraya verirsen her gün %s kira gelir. Kiradayken de satabilirsin." % ana._para_metni(roundf(deger * KIRA_ORAN)), "Durum: %s" % ("KİRADA" if durum == "kirada" else "boş, satışta"))
 			dugme(k2, "SAT\n%s" % ana._para_metni(net), Rect2(450, 6, 186, 66), Color(0.78, 0.22, 0.16), bina_sat.bind(id))
 			if durum == "hazir":
 				dugme(k2, "KİRAYA VER", Rect2(450, 78, 186, 50), Color(0.25, 0.55, 0.30), kirala.bind(id, true))
@@ -385,12 +394,12 @@ func _proje_karti(id: String, pid: String, alis: float) -> void:
 	var m := maliyet(pid, "normal")
 	var parcalar: Array = []
 	for mp in MALZEME_PAY:
-		parcalar.append("%s %s" % [mp[0], ana._para_metni(round(float(m["malzeme"]) * float(mp[1])))])
-	var deger := round((alis + float(m["toplam"])) * float(p["kar"]) * float(_a(id)["prim"]))
-	var net := round(deger * (1.0 - SATIS_KESINTI))
+		parcalar.append("%s %s" % [mp[0], ana._para_metni(roundf(float(m["malzeme"]) * float(mp[1])))])
+	var deger := roundf((alis + float(m["toplam"])) * float(p["kar"]) * float(_a(id)["prim"]))
+	var net := roundf(deger * (1.0 - SATIS_KESINTI))
 	var aciklama := "Malzeme %s: %s\nİşçilik (normal ekip): %s · %d kat\nTahmini satış: %s · Kira: %s/gün" % [
 		ana._para_metni(float(m["malzeme"])), ", ".join(parcalar), ana._para_metni(float(m["iscilik"])), int(p["kat"]),
-		ana._para_metni(net), ana._para_metni(round(deger * KIRA_ORAN))]
+		ana._para_metni(net), ana._para_metni(roundf(deger * KIRA_ORAN))]
 	var k := UI.panel(liste, Rect2(0, 0, 650, 300), Color(0.20, 0.12, 0.08, 0.96), Color(0.55, 0.38, 0.20), 18)
 	k.custom_minimum_size = Vector2(650, 300)
 	UI.etiket(k, p["ad"], 26, UI.GOLD, Rect2(16, 8, 618, 36), HORIZONTAL_ALIGNMENT_LEFT)
@@ -398,7 +407,7 @@ func _proje_karti(id: String, pid: String, alis: float) -> void:
 	var i := 0
 	for e in ["kucuk", "normal", "buyuk"]:
 		var me := maliyet(pid, e)
-		var net_e := round((alis + float(me["toplam"])) * float(p["kar"]) * float(_a(id)["prim"]) * (1.0 - SATIS_KESINTI))
+		var net_e := roundf((alis + float(me["toplam"])) * float(p["kar"]) * float(_a(id)["prim"]) * (1.0 - SATIS_KESINTI))
 		var kar := net_e - alis - float(me["toplam"])
 		var metin := "%s\n%s · %s\nkâr ≈ %s" % [str(EKIPLER[e]["ad"]).split(" (")[0], ana._para_metni(float(me["toplam"])), _sure_metni(float(me["sure"])), ana._para_metni(kar)]
 		dugme(k, metin, Rect2(16 + i * 208, 170, 200, 116), Color(0.30, 0.45, 0.65) if e == "normal" else Color(0.40, 0.30, 0.22), insaat_basla.bind(id, pid, e), ana.dunya.para < float(me["toplam"]))

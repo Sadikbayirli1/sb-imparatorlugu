@@ -444,6 +444,7 @@ func talep_bonusu() -> float:
 			b += float(y["talep"])
 	if dunya != null:
 		b += dunya.cark_talep()
+	b += preload("res://scripts/sezon.gd").bonus("manav")
 	return b
 
 
@@ -921,6 +922,8 @@ func _on_ver() -> void:
 	if tc < 0.98:
 		metin += "  (taze değil: %%%d)" % int(round(tc * 100.0))
 	_yuzen("+%d TL" % int(round(tutar)), Color(1.0, 0.88, 0.35), Vector2(80, 600))
+	if ana != null:
+		ana.satis_bildir("manav", 1, tutar, true, Vector2(200, 560))
 	if _satir_i(mevcut) < 0:
 		musteri.hal = MusteriS.Hal.MUTLU
 		_sonuc_goster(metin, Color(0.55, 1.0, 0.55))
@@ -1051,6 +1054,8 @@ func _calisan_gorev_bitir(e: Dictionary) -> void:
 				gun_gelir[id] += tutar
 				gun_kg[id] += float(s["kg"])
 				gun_calisan_kg += float(s["kg"])
+				if ana != null:
+					ana.satis_bildir("manav", 1, tutar, false)
 		else:
 			gun_red += 1                     # mal zayi oldu, satış yok
 	e["gorev"] = ""
@@ -1646,3 +1651,11 @@ func _yukle() -> void:
 	varis_sayac = 2.0
 	if faz == Faz.GUN_SONU:
 		_rapor_doldur()
+
+
+# v0.7: ana sayfa için bugünkü ciro
+func bugun_gelir() -> float:
+	var t := 0.0
+	for k in gun_gelir.keys():
+		t += float(gun_gelir[k])
+	return t

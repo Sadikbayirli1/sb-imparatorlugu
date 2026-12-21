@@ -1,6 +1,8 @@
 extends Control
 ## Dükkanın arka planı: duvar, tente, tabela, tezgah.
 
+const GunS := preload("res://scripts/gunisigi.gd")
+
 const W := 720.0
 const TENTE_Y := 100.0
 const TEZGAH_Y := 590.0
@@ -29,6 +31,12 @@ func _draw() -> void:
 	while x < W:
 		draw_line(Vector2(x, 262), Vector2(x, TEZGAH_Y), Color(0, 0, 0, 0.10), 2.0)
 		x += 60.0
+	# v0.7: pencerelerden gökyüzü (gündüz-gece)
+	for px in [24.0, 586.0]:
+		var pen := Rect2(px, 300, 110, 130)
+		GunS.gok_ciz(self, pen, gun_orani, Time.get_ticks_msec() / 1000.0)
+		draw_rect(pen, Color(0.30, 0.18, 0.10), false, 7.0)
+		draw_line(Vector2(px + 55, 300), Vector2(px + 55, 430), Color(0.30, 0.18, 0.10), 4)
 
 	# üst bar zemini
 	draw_rect(Rect2(0, 0, W, TENTE_Y), Color(0.12, 0.07, 0.05))
@@ -87,3 +95,8 @@ func _draw() -> void:
 		draw_rect(Rect2(0, TENTE_Y, W, TEZGAH_Y - TENTE_Y), Color(1.0, 0.50, 0.15, turuncu))
 	if lacivert > 0.005:
 		draw_rect(Rect2(0, TENTE_Y, W, TEZGAH_Y - TENTE_Y), Color(0.08, 0.06, 0.30, lacivert))
+		# akşam lambaları yanar
+		for k in range(3):
+			var lx := 180.0 + k * 180.0
+			draw_circle(Vector2(lx, TENTE_Y + 150), 70, Color(1.0, 0.80, 0.40, lacivert * 0.35))
+			draw_circle(Vector2(lx, TENTE_Y + 148), 12, Color(1.0, 0.92, 0.6, minf(1.0, lacivert * 2.2)))

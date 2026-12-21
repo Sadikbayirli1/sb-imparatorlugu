@@ -568,6 +568,7 @@ func talep_bonusu() -> float:
 			b += float(y["talep"])
 	if dunya != null:
 		b += dunya.cark_talep()
+	b += preload("res://scripts/sezon.gd").bonus("cay")
 	return b
 
 
@@ -1058,10 +1059,15 @@ func _on_ver() -> void:
 		else:
 			metin += "\n+%d TL" % int(f)
 		_yuzen("+%d TL" % int(f), Color(1.0, 0.88, 0.35), Vector2(300, 600))
+		if ana != null:
+			ana.satis_bildir("cay", 1, f, true, Vector2(300, 560))
 		if int(c["kalan"]) <= 0:
 			if not tasti and float(c["sabir"]) / float(c["sabir_max"]) > 0.5:
 				_gelir_ekle(BAHSIS)
 				gun_bahsis += BAHSIS
+				if ana != null:
+					ana.ilerleme.olay("bahsis")
+					ana.fx.patlat(Vector2(300, 500), Color(1, 0.9, 0.4), 12, "yildiz", 220.0, 8.0)
 				metin += "  (+%d bahşiş)" % int(BAHSIS)
 			toplam_memnun += 1
 			musteri.hal = MusteriS.Hal.MUTLU
@@ -1238,6 +1244,10 @@ func _calisan_gorev_bitir(e: Dictionary) -> void:
 			gun_adet[c["istek"]] += n
 			gun_calisan_satis += n
 			toplam_memnun += 1
+			if ana != null:
+				ana.satis_bildir("cay", n, tutar, false)
+				if ekranda:
+					ana.fx.para_uc(Vector2(300, 520), 2)
 		else:
 			gun_red += 1
 		kirli += n
@@ -1990,3 +2000,11 @@ func _yukle() -> void:
 	varis_sayac = 2.0
 	if faz == Faz.GUN_SONU:
 		_rapor_doldur()
+
+
+# v0.7: ana sayfa için bugünkü ciro
+func bugun_gelir() -> float:
+	var t := gun_bahsis
+	for k in gun_gelir.keys():
+		t += float(gun_gelir[k])
+	return t

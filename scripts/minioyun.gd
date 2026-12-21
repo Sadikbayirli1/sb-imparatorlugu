@@ -563,7 +563,8 @@ func _ciz_ritim(font: Font) -> void:
 	draw_colored_polygon(pts, Color(0.97, 0.88, 0.70))
 	draw_circle(m + Vector2(-30, -20), 18, Color(1, 0.96, 0.85, 0.6))
 	# hedef çember ve daralan halka
-	draw_arc(m, 70, 0, TAU, 48, Color(0.99, 0.84, 0.42), 10)
+	draw_arc(m, 70, 0, TAU, 48, Color(0.35, 0.18, 0.05), 16)
+	draw_arc(m, 70, 0, TAU, 48, Color(0.99, 0.74, 0.20), 9)
 	if halka_bekle <= 0.0:
 		var yak := clampf(1.0 - absf(halka_r - 70.0) / 60.0, 0.0, 1.0)
 		draw_arc(m, halka_r, 0, TAU, 64, Color(1, 1, 1).lerp(Color(0.4, 1, 0.4), yak), 6)
@@ -667,8 +668,11 @@ func _ciz_ayikla(font: Font) -> void:
 		var p: Vector2 = Vector2(tn["p"]) + Vector2(sin(t * 9.0 + float(tn["faz"])) * 2.0, cos(t * 7.0 + float(tn["faz"])) * 2.0)
 		if bool(tn["kotu"]):
 			if int(tn["tur"]) == 0:
-				draw_colored_polygon(PackedVector2Array([p + Vector2(-22, -8), p + Vector2(-6, -20), p + Vector2(18, -14), p + Vector2(24, 6), p + Vector2(4, 20), p + Vector2(-18, 14)]), Color(0.50, 0.50, 0.52))
-				draw_line(p + Vector2(-10, -6), p + Vector2(8, 4), Color(0.38, 0.38, 0.4), 3)
+				var tas := PackedVector2Array([p + Vector2(-24, -8), p + Vector2(-6, -22), p + Vector2(20, -15), p + Vector2(26, 6), p + Vector2(4, 22), p + Vector2(-20, 15)])
+				draw_colored_polygon(tas, Color(0.78, 0.76, 0.72))
+				tas.append(tas[0])
+				draw_polyline(tas, Color(0.40, 0.38, 0.36), 3)
+				draw_line(p + Vector2(-10, -6), p + Vector2(8, 4), Color(0.55, 0.53, 0.50), 3)
 			else:
 				_tane(p, Color(0.22, 0.16, 0.10))
 				draw_circle(p + Vector2(-5, -3), 4, Color(0.10, 0.25, 0.10))
@@ -682,9 +686,12 @@ func _tane(p: Vector2, renk: Color) -> void:
 	var pts := PackedVector2Array()
 	for k in range(14):
 		var a := TAU * k / 14.0
-		pts.append(p + Vector2(cos(a) * 22.0, sin(a) * 15.0))
+		pts.append(p + Vector2(cos(a) * 22.0, sin(a) * 13.0))
 	draw_colored_polygon(pts, renk)
-	draw_circle(p + Vector2(-7, -5), 5, renk.lightened(0.35))
+	# tane çizgileri (çekirdek, fındık...) ve parlama: taştan kolay ayırt edilsin
+	draw_line(p + Vector2(-14, 0), p + Vector2(14, 0), renk.lightened(0.55), 2)
+	draw_line(p + Vector2(-10, -6), p + Vector2(10, -6), renk.lightened(0.45), 2)
+	draw_circle(p + Vector2(-8, -4), 3.5, Color(1, 1, 1, 0.45))
 
 
 func _ciz_kes(font: Font) -> void:
@@ -713,7 +720,7 @@ func _ciz_kes(font: Font) -> void:
 	var q0 := _pisme(0)
 	var hat := Color(1, 1, 1, 0.35).lerp(Color(0.4, 1, 0.4, 0.9), q0)
 	draw_line(Vector2(360, tepe - 10), Vector2(360, dip + 10), hat, 4)
-	draw_string(font, Vector2(400, 160), "Kızarma: %%%d" % int(q0 * 100.0), HORIZONTAL_ALIGNMENT_LEFT, 300, 22, Color(0.5, 1, 0.5) if q0 > 0.8 else Color(1, 0.85, 0.6))
+	draw_string(font, Vector2(500, 160), "Kızarma: %%%d" % int(q0 * 100.0), HORIZONTAL_ALIGNMENT_LEFT, 300, 22, Color(0.5, 1, 0.5) if q0 > 0.8 else Color(1, 0.85, 0.6))
 	# bıçak
 	if basili:
 		var bp := el_p
@@ -775,7 +782,7 @@ func _cicek(p: Vector2, renk: Color, o: float) -> void:
 
 func _ciz_ovala(font: Font) -> void:
 	var m := Vector2(360, 290)
-	var renk: Color = urun.get("renk", Color(0.65, 0.68, 0.72))
+	var renk: Color = urun.get("renk", Color(0.65, 0.68, 0.72)) if str(urun.get("sekil", "")) == "balik" else Color(0.62, 0.68, 0.75)
 	var pts := PackedVector2Array()
 	for k in range(36):
 		var a := TAU * k / 36.0

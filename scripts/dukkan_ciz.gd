@@ -196,6 +196,20 @@ func _draw() -> void:
 		x += 52.0
 	if x == 280.0:
 		draw_string(font, Vector2(250, alt - 38), "Vitrin boş", HORIZONTAL_ALIGNMENT_CENTER, 460, 22, Color(0.25, 0.20, 0.18))
+	# v0.7: günün olayı sahnede görünür (yağmur, şenlik)
+	var oid := str(dukkan.olay.get("id", ""))
+	if oid == "yagmur" or str(dukkan.ozel.get("ad", "")) == "Fırtına" or str(dukkan.ozel.get("ad", "")) == "Yağmurlu gün":
+		draw_rect(Rect2(0, ust, 720, alt - ust), Color(0.1, 0.12, 0.2, 0.18))
+		for k in range(60):
+			var rx := fmod(k * 53.0 + t * 160.0, 760.0) - 20.0
+			var ry := ust + fmod(k * 97.0 + t * 700.0, alt - ust)
+			draw_line(Vector2(rx, ry), Vector2(rx - 6, ry + 18), Color(0.75, 0.85, 1.0, 0.45), 2)
+	elif oid == "festival" or oid == "turist" or oid == "fenomen":
+		for k in range(14):
+			var bx := 30.0 + k * 50.0
+			var by := ust + 40 + sin(t * 2.0 + k) * 6.0
+			draw_colored_polygon(PackedVector2Array([Vector2(bx, by), Vector2(bx + 30, by), Vector2(bx + 15, by + 24)]),
+				[Color(0.95, 0.3, 0.3), Color(0.3, 0.7, 0.95), Color(0.98, 0.82, 0.25), Color(0.45, 0.85, 0.45)][k % 4])
 	# v0.7: gece karanlığı ve sıcak lamba ışıkları
 	if karanlik > 0.02:
 		draw_rect(Rect2(0, ust, 720, alt - ust), Color(0.02, 0.03, 0.10, karanlik))

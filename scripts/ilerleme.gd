@@ -69,8 +69,9 @@ var reklam_tarih: String = ""
 var reklam_sayi: int = 0
 var ekstra_cark: String = ""       # reklamla ek çark hakkı kullanılan tarih
 var ekstra_cark_hak: bool = false
-var ayar := {"dusuk_efekt": false, "titresim": true}
+var ayar := {"dusuk_efekt": false, "titresim": true, "son_surum": ""}
 var kayit_aktif: bool = true
+var kirli: bool = false            # olaylar dosyaya hemen yazılmaz; ana 15 sn'de bir kaydeder
 
 
 func _init(d = null) -> void:
@@ -134,7 +135,10 @@ func olay(tur: String, d: Dictionary = {}) -> void:
 			_gorev_ilerle("satis_d", adet, dk)
 			_gorev_ilerle("satis", adet)
 			_gorev_ilerle("ciro", int(round(float(d.get("tutar", 0.0)))))
-			xp_ekle(mini(adet, 3) * (2 if bool(d.get("oyuncu", false)) else 1))
+			if bool(d.get("oyuncu", false)):
+				xp_ekle(mini(adet, 3) * 2)
+			elif randf() < 0.25:
+				xp_ekle(1)                 # çalışanların satışı da biraz tecrübe getirir
 		"mini":
 			var k := float(d.get("kalite", 0.0))
 			say("mini")
@@ -169,7 +173,7 @@ func olay(tur: String, d: Dictionary = {}) -> void:
 			xp_ekle(80)
 		"reklam":
 			say("reklam")
-	kaydet()
+	kirli = true
 
 
 # =====================================================================
@@ -444,6 +448,7 @@ func ekstra_cark_alinabilir() -> bool:
 #  KAYIT
 # =====================================================================
 func kaydet() -> void:
+	kirli = false
 	if not kayit_aktif:
 		return
 	var d := {

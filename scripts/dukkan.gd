@@ -1265,7 +1265,20 @@ func _rapor() -> void:
 		_para(float(g["gelir"])), _para(float(g["bahsis"])), _para(float(g["ekstra"])), int(g["satis"]), int(g["musteri"])], "", UI.YESIL)
 	_kart(180, "Gider: %s" % _para(gider), "Malzeme %s · Kira+fatura %s\nMaaşlar %s · Ceza %s" % [
 		_para(float(g["malzeme"])), _para(float(g["kira"])), _para(float(g["maas"])), _para(float(g["ceza"]))], "", UI.KIRMIZI)
-	_kart(130, "NET: %s" % _para(net), "Kasa şimdi %s" % _para(dunya.para), "", UI.YESIL if net >= 0.0 else UI.KIRMIZI)
+	var nk := _kart(150, "", "Kasa şimdi %s" % _para(dunya.para), "", UI.YESIL if net >= 0.0 else UI.KIRMIZI)
+	var net_lbl := UI.etiket(nk, "NET: 0 TL", 34, UI.YESIL if net >= 0.0 else UI.KIRMIZI, Rect2(14, 4, 420, 44), HORIZONTAL_ALIGNMENT_LEFT)
+	var yil := 1 + int(net > 0.0) + int(int(g["kacan"]) <= 2) + int(float(g["bahsis"]) > 0.0) + int(int(g["satis"]) >= 20)
+	var yl := UI.etiket(nk, "", 44, Color(1, 0.85, 0.25), Rect2(380, 40, 250, 60), HORIZONTAL_ALIGNMENT_RIGHT)
+	var tw := nk.create_tween()
+	tw.tween_method(func(v: float): net_lbl.text = "NET: %s" % _para(v), 0.0, net, 1.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for k in range(yil):
+		tw.tween_callback(func():
+			yl.text = "★".repeat(k + 1) + "☆".repeat(5 - k - 1)
+			if ana != null:
+				ana.fx.patlat(Vector2(560 - (4 - k) * 30, 560), Color(1, 0.85, 0.25), 10, "yildiz", 200.0, 8.0))
+		tw.tween_interval(0.15)
+	if ana != null and net > 0.0 and yil >= 4:
+		tw.tween_callback(func(): ana.fx.konfeti(Vector2(360, 500), 90))
 	var kayip := "Bayatlayıp atılan: %s · Yanan: %s" % [_para(float(g["atilan"])), _para(float(g["yanan"]))]
 	_kart(150, "Kayıplar", "%s\nBeklemekten kaçan: %d · Pahalı bulan: %d" % [kayip, int(g["kacan"]), int(g["red"])], "İtibar: %d/100" % int(itibar), UI.SARI)
 
@@ -1417,3 +1430,8 @@ func _yukle() -> void:
 		for k in g.keys():
 			if gg.has(k):
 				g[k] = gg[k]
+
+
+# v0.7: ana sayfa için bugünkü ciro
+func bugun_gelir() -> float:
+	return float(g["gelir"]) + float(g["bahsis"])

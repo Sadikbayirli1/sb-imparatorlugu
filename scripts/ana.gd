@@ -168,6 +168,7 @@ func _process(delta: float) -> void:
 		ilerleme.gunluk_kontrol()
 		if not giris_soruldu and aktif == "hub" and not ust_katman_acik():
 			giris_soruldu = true
+			_yenilik_goster()
 			_giris_odulu_sor()
 	if kayit_aktif:
 		kayit_sn += delta
@@ -175,6 +176,8 @@ func _process(delta: float) -> void:
 			kayit_sn = 0.0
 			dunya.kaydet()
 			muteahhit.kaydet()
+			if ilerleme.kirli:
+				ilerleme.kaydet()
 			cevrimici.puan_gonder()
 
 
@@ -232,6 +235,16 @@ func _gorev_tamam(g: Dictionary) -> void:
 	if fx == null:
 		return
 	fx.toast("GÖREV TAMAM!", "%s · ödülünü Görevler'den al" % g["metin"], Color(0.50, 0.92, 0.50), "✔")
+
+
+func _yenilik_goster() -> void:
+	if str(ilerleme.ayar.get("son_surum", "")) == guncelleme.SURUM:
+		return
+	ilerleme.ayar["son_surum"] = guncelleme.SURUM
+	ilerleme.kaydet()
+	pencere.ac("SÜRÜM %s GELDİ!" % guncelleme.SURUM,
+		"Yeni ana sayfa ve her dükkana özel mini oyun\nSeviye, görev, başarım, giriş ödülü\nGündüz-gece döngüsü ve mevsim olayları\nMüteahhitlik açıldı, tek tuşla güncelleme",
+		"Kayıtların yerinde!", "HADİ OYNAYALIM!", Callable(), "", Callable(), Color(0.55, 0.85, 1.0), "★")
 
 
 func _giris_odulu_sor() -> void:

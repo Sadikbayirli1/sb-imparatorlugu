@@ -592,26 +592,26 @@ func guncelle() -> void:
 	nav["gorev"].rozet = il.hazir_sayisi()
 	nav["gorev"].nabiz = nav["gorev"].rozet > 0
 	# dükkan satırları
-	_durum_yaz("cay", ana.cay.hub_durum(), ana.cay.gun)
+	_durum_yaz("cay", ana.cay.hub_durum(), ana.cay.gun, ana.cay.bugun_gelir())
 	satirlar["cay"]["kart"].acik = ana.cay.faz == ana.cay.Faz.ACIK
-	_durum_yaz("manav", ana.manav.hub_durum(), ana.manav.gun)
+	_durum_yaz("manav", ana.manav.hub_durum(), ana.manav.gun, ana.manav.bugun_gelir())
 	satirlar["manav"]["kart"].kilitli = false
 	satirlar["manav"]["kart"].acik = ana.manav.faz == ana.manav.Faz.ACIK
 	for id in DVERI.SIRA:
-		_durum_yaz(id, ana.dukkanlar[id].hub_durum(), ana.dukkanlar[id].gun)
+		_durum_yaz(id, ana.dukkanlar[id].hub_durum(), ana.dukkanlar[id].gun, ana.dukkanlar[id].bugun_gelir())
 	var m: Control = ana.muteahhit
 	satirlar["muteahhit"]["durum"].text = m.hub_metni()
 	satirlar["muteahhit"]["cip"].text = "Endeks %.2f · inşaatlar gerçek zamanlı ilerler" % m.endeks
 
 
-func _durum_yaz(id: String, dr: Array, gun: int) -> void:
+func _durum_yaz(id: String, dr: Array, gun: int, ciro: float = 0.0) -> void:
 	var s: Dictionary = satirlar[id]
 	s["durum"].text = dr[0]
 	s["durum"].add_theme_color_override("font_color", dr[1])
 	var b := SezonS.bonus(id)
-	var cip := "Dükkan günü %d" % gun
+	var cip := "Gün %d · Bugün +%s" % [gun, ana._para_metni(ciro)]
 	if b > 0.0:
-		cip += "   ·   %s +%%%d müşteri" % [SezonS.sezon()["ikon"], int(round(b * 100.0))]
+		cip += "  ·  %s +%%%d" % [SezonS.sezon()["ikon"], int(round(b * 100.0))]
 	s["cip"].text = cip
 	var arka: Panel = s["arka"]
 	var sb := arka.get_theme_stylebox("panel") as StyleBoxFlat

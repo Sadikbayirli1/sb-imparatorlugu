@@ -1,0 +1,20 @@
+# Godot
+.godot/
+.import/
+export_presets.cfg
+*.translation
+
+# Android çıktıları ve imza anahtarları (ASLA yüklenmez)
+*.apk
+*.aab
+*.keystore
+*.jks
+*.idsig
+android/build/
+android_eklenti/SBGuncelleyici/build/
+android_eklenti/SBGuncelleyici/.gradle/
+addons/sb_guncelleyici/bin/*.aar
+
+# sistem
+.DS_Store
+Thumbs.db

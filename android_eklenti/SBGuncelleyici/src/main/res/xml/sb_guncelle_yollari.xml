@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Godot'un user:// klasörü = uygulamanın files klasörü -->
+    <files-path name="guncelleme" path="." />
+</paths>

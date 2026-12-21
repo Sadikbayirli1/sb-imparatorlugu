@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- indirilen APK'yı kurulum ekranına vermek için -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <!-- Godot 4.2+ (v2) eklenti kaydı -->
+        <meta-data
+            android:name="org.godotengine.plugin.v2.SBGuncelleyici"
+            android:value="com.sb.guncelleyici.SBGuncelleyici" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.sbguncelle"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sb_guncelle_yollari" />
+        </provider>
+    </application>
+</manifest>

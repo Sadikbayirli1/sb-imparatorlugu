@@ -1,0 +1,2 @@
+android_eklenti/SBGuncelleyici projesini derleyince çıkan
+SBGuncelleyici-release.aar dosyasını bu klasöre koy.

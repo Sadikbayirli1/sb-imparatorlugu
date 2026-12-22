@@ -97,6 +97,29 @@ func _draw() -> void:
 	for k in range(5):
 		draw_string(font, Vector2(560 + k * 30, ust + 130), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1.0, 0.80, 0.20) if k < yildiz else Color(0.3, 0.3, 0.3, 0.6))
 
+	# v0.7: işe alınan çalışanlar tezgahın arkasında görünür ve çalışır
+	var roller := ["tasiyici", "uretici", "satici"]
+	for k in range(3):
+		var r: String = roller[k]
+		if not bool(dukkan.calisan.get(r, false)):
+			continue
+		var wx := 470.0 + k * 82.0
+		var izinde: bool = dukkan.izinli == r
+		var oynak := 0.0 if izinde or dukkan.faz != dukkan.Faz.ACIK else sin(t * (5.0 + k)) * 3.0
+		var wp := Vector2(wx, alt - 92 + oynak)
+		IK.insan(self, wp, 3 + k, 0.55)
+		# önlük ve şapka
+		draw_rect(Rect2(wp + Vector2(-12, -36), Vector2(24, 34)), Color(0.97, 0.97, 0.95, 0.95))
+		if r == "uretici":
+			draw_rect(Rect2(wp + Vector2(-13, -84), Vector2(26, 12)), Color(1, 1, 1))
+			draw_circle(wp + Vector2(0, -86), 12, Color(1, 1, 1))
+		elif r == "satici":
+			draw_rect(Rect2(wp + Vector2(-16, -80), Vector2(32, 6)), tm["tabela"])
+		if izinde:
+			draw_string(font, wp + Vector2(-40, -96), "izinli", HORIZONTAL_ALIGNMENT_CENTER, 80, 14, Color(1, 0.6, 0.5))
+		elif dukkan.faz == dukkan.Faz.ACIK and fmod(t + k * 0.7, 3.0) < 0.6:
+			draw_circle(wp + Vector2(18, -70), 5, Color(1, 0.9, 0.4, 0.8))
+
 	# müşteri ve sıra (v0.7: yürüyerek gelir, tezgaha yürür, çıkarken mutlu ya da kızgın gider)
 	for k in range(dukkan.kuyruk.size()):
 		var q: Dictionary = dukkan.kuyruk[k]

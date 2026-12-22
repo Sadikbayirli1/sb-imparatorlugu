@@ -1,6 +1,6 @@
 {
-  "surum": "0.7.0",
-  "apk": "https://github.com/Sadikbayirli1/sb-imparatorlugu/releases/download/v0.7.0/SB_Imparatorlugu.apk",
-  "boyut_mb": 26.7,
-  "notlar": "Yeni ana sayfa, her dükkana özel mini oyun, seviye, görev, başarım, gündüz-gece, müteahhitlik."
+  "surum": "1.4.0",
+  "apk": "https://github.com/Sadikbayirli1/sb-imparatorlugu/releases/download/v1.4.0/SB_Imparatorlugu.apk",
+  "boyut_mb": 76.0,
+  "notlar": "Yeni: Servetim. Toplam servetin ve dükkanlarının değeri, 11 arabalık galeri ve garaj. Arabalar prestij verir, dükkanlara müşteri getirir."
 }

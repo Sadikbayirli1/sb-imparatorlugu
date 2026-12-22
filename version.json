@@ -1,6 +1,6 @@
 {
-  "surum": "0.6.2",
-  "apk": "https://github.com/Sadikbayirli1/sb-imparatorlugu/releases/download/v0.6.2/SB_Imparatorlugu.apk",
-  "boyut_mb": 26.6,
-  "notlar": "Test güncellemesi"
+  "surum": "0.7.0",
+  "apk": "https://github.com/Sadikbayirli1/sb-imparatorlugu/releases/download/v0.7.0/SB_Imparatorlugu.apk",
+  "boyut_mb": 26.7,
+  "notlar": "Yeni ana sayfa, her dükkana özel mini oyun, seviye, görev, başarım, gündüz-gece, müteahhitlik."
 }

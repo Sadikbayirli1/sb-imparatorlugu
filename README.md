@@ -1,9 +1,110 @@
-# S.B İmparatorluğu — v0.6.1
+# S.B İmparatorluğu — v0.7.0
 
-Dikey (mobil) işletme oyunu. Godot 4.3, GL Compatibility. Birden çok dükkan, banka,
-rakipler ve liderlik tablosuyla tek bir "iş dünyası".
+Dikey (mobil) işletme oyunu. Godot 4.3 ve 4.8 ile açılır (GL Compatibility). Dokuz dükkan, müteahhitlik,
+banka, rakipler, görevler, başarımlar ve liderlik tablosuyla tek bir "iş dünyası". Her şey kodla çizilir,
+hiçbir görsel ya da ses dosyası yok.
 
-## v0.6.1 yenilikleri
+## v0.7 yenilikleri
+
+### Yeni ana sayfa (baştan, sade)
+- **Üstte:** seviye rozeti (tecrübe halkasıyla), adın ve unvanın, **"OYUNDA 12. GÜN · Öğle"** sayacı,
+  sayarak değişen kasa, net değer ve sıra düğmesi.
+- **Mevsim şeridi** ve kayan **haber yazısı**.
+- **Büyük dükkan satırları:** 9 dükkan + Müteahhitlik. Her satırda dükkanın resmi, durumu, bugünkü cirosu
+  ve mevsim bonusu. Parmakla kaydırılır, savurunca kayar, dokununca yaylanır.
+- **Sabit alt menü:** ÇARK, GÖREVLER, BANKA, SIRALAMA, DAHA. Çark hakkın ya da alınacak görev ödülün varsa kırmızı rozet.
+- Arka planda oyunun saatine göre **gündüz-gece gökyüzü**, akşam yanan şehir pencereleri ve mevsim süsü
+  (kışın kar, baharda çiçek, yazın güneş, sonbaharda yaprak).
+
+### Her dükkanın oynanışı farklı
+Elle yapılan ilk aşama artık her dükkanda başka bir mini oyun. Mini oyunun kalitesi (★☆☆ - ★★★) vitrindeki
+ürüne geçer: kaliteli ürün daha çok bahşiş ve itibar getirir. Çalışan da yapar (orta kalitede), sen istersen
+makineye dokunup kendin yaparsın.
+
+| Dükkan | Mini oyun | Hareket | Dükkana özel gün akışı |
+|---|---|---|---|
+| Pastane | Hamuru yoğur | Daralan halka altın çembere oturunca dokun (ritim) | Sabah kahvaltı kalabalığı; günde bir **toplu sipariş** gelebilir |
+| Kafe | Kahveyi dök | Basılı tut, yeşil çizgide bırak; latte sanatı çıkar | İkindi kalabalığı; kalite bahşişi 2 kat etkiler; festival, yağmurlu gün |
+| Dondurmacı | Tarifi ezberle | Gösterilen malzeme sırasını hatırla, sırayla ekle (hafıza) | Günlük **hava sıcaklığı**: sıcak günde kuyruk uzar, soğukta azalır |
+| Kuruyemiş | Ayıkla | Taşlara ve çürüklere dokun, sağlamlara dokunma | Akşamüstü kalabalığı; **maç günü** çekirdek ve leblebi uçar |
+| Dönerci | Döner kes | Kızaran yer bıçak çizgisine gelince aşağı kaydır | **Öğle kuyruğu**: müşteriler grup grup gelir; inşaat ekibi toplu sipariş |
+| Çiçekçi | Buket yap | Siparişteki renkleri vazoya sürükle | **Özel günler** (Sevgililer, Anneler Günü), düğün siparişi |
+| Balık | Pulları ayıkla | Parmağını balığın üstünde gezdir, pulları kazı | Akşam yemeği kalabalığı; **fırtına** (malzeme pahalı), **bereketli av** (ucuz) |
+
+Çay ocağı (demlik, bardak, lavabo) ve manav (terazi) zaten kendine özgü, olduğu gibi kaldı.
+Mağazadaki "kısaltma" yükseltmeleri artık mini oyunu kısaltır (daha az tur, daha geniş kazıyıcı vb.).
+
+### Animasyon ve görsel detay
+- Müşteriler kapıdan yürüyerek gelir, tezgaha yürür, giderken mutluysa kalp ve aldığı ürünle, kızgınsa "!!" ile çıkar.
+  Kafalarının üstünde sabır yüzü (gülen → kızgın, ter damlası).
+- Satışta paralar müşteriden kasaya uçar, "+45 TL" yazısı yükselir, kasa zıplar; bahşişte yıldızlar.
+- Ürün düğmesinden makineye, makineden vitrine ürün simgesi uçar. Pişen makinelerden buhar çıkar.
+- Yanan üründe ekran sarsılır, duman çıkar. Mükemmel mini oyunda konfeti ve parlama.
+- Dükkanlarda pencereden gökyüzü: sabah, öğle, akşam, gece; akşam lambalar yanar, gece karanlık çöker.
+- Yağmurlu günde sahnede yağmur, şenlik günlerinde bayraklar.
+- Ekranlar arası yumuşak geçiş perdesi, açılan pencereler yaylanır, bütün düğmeler basınca içe göçer.
+- Gün sonu raporu sayarak açılır, gün 1-5 yıldızla puanlanır, iyi günde konfeti.
+- **Ses efektleri** (kodla üretilir): para, dokunma, mükemmel, hata, seviye, kapı zili, kesim, yanık.
+- Ayarlarda **düşük efekt** (eski telefonlar için), titreşim ve ses açma/kapama.
+
+### Yeni sistemler
+- **Seviye ve unvan:** satış, mini oyun, gün bitirme, görev ve başarımlar tecrübe (XP) verir.
+  Her seviyede para ödülü ve kutlama. Unvanlar: Çırak Esnaf → Esnaf → Tüccar → Patron → İş İnsanı → Holding Sahibi → Sanayici → İmparator.
+- **31 başarım** (ilk satış, 10.000 satış, milyoner, 9 dükkanda çalışan, Lüks Kafe, ilk bina...). Açılınca bildirim ve para ödülü.
+- **Günlük görevler:** her gerçek gün 3 görev (bir dükkanda satış, ciro, mükemmel mini oyun, gün bitirme...).
+  Üçünü alınca **günün sandığı** (para + 1 gr altın).
+- **Günlük giriş serisi:** 7 günlük ödül merdiveni (100 → 1.000 TL).
+- **Sezonluk olaylar** (telefonun tarihine göre): Kış Festivali (kafe, çay, pastane), Bahar Şenliği (çiçekçi),
+  Yaz Sıcakları (dondurma, balık), Hasat Zamanı (manav, kuruyemiş); Yılbaşı, Sevgililer Günü, Anneler Günü,
+  23 Nisan, 29 Ekim ve hafta sonu bonusları.
+- **Müteahhitlik açıldı:** arsa al, proje ve ekip seç, inşaatı izle, sat ya da kirala. Bina değeri net değere eklenir.
+- **Oyun günü sayacı:** başladığın günden beri her gün sonu +1. Profil ekranında başlangıç tarihin yazar.
+- **Profil (DAHA):** oyuncu adı (liderlik tablosunda görünür), istatistikler, haberler, ayarlar, sürüm.
+
+### Tek tuşla güncelleme (oyundan çıkmadan)
+GÜNCELLE'ye basınca APK **oyunun içinde** iner (ilerleme çubuğu, yüzde, MB), indirme bitince Android'in kurulum
+ekranı **kendiliğinden** açılır. Oyuncu sadece "Yükle"ye basar. Tarayıcı açılmaz.
+- Kurulum ekranı Godot'un kendi dosya paylaşımıyla açılır; ek eklenti gerekmez (SBGuncelleyici kuruluysa o kullanılır).
+- **Bir kez yapılacak ayar:** Godot'ta Proje > Dışa Aktar > Android > **İzinler > Özel İzinler**'e
+  `android.permission.REQUEST_INSTALL_PACKAGES` ekle. Bu izin APK'nın içinde olmazsa Android kurulumu açmaz.
+- Android ilk seferde "bu kaynaktan yüklemeye izin ver" diye sorar: izni açıp geri dönünce kurulum devam eder.
+  Kurulum ekranı kapandıysa oyundaki YÜKLE düğmesi tekrar açar. Aynı sürüm ikinci kez indirilmez.
+- Önemli: bu tek tuş akışı v0.7.0 kurulduktan **sonraki** güncellemelerde çalışır. v0.6.2'den v0.7.0'a
+  geçişte eski kod çalıştığı için bir kez tarayıcıdan indirilir.
+
+### Reklam ve çevrim içi liderlik için hazırlık
+- **`scripts/reklam.gd`:** oyunun geri kalanı yalnızca `ana.reklam.odullu_goster("yer", cb)` ve `ana.reklam.hazir()`
+  çağırır. Şimdilik `TEST_MODU = true`: 3 saniyelik deneme reklamı gösterip ödülü verir. Ödüllü reklam yerleri:
+  giriş ödülünü 2 kat alma, görev ödülünü 2 kat alma, çarkta günlük 1 ek çevirme. Günde en fazla 8 ödüllü reklam.
+  Gerçek reklam eklentisi gelince sadece dosyanın sonundaki `_sdk_*` fonksiyonları doldurulur ve `TEST_MODU = false` yapılır.
+  Ekran geçişlerinde tam ekran reklam için `gecis_goster()` hazır (şimdilik boş).
+- **`scripts/cevrimici.gd`:** `puan_gonder()` ve `tablo_getir(cb)`. `SUNUCU_URL` boş olduğu sürece her şey
+  cihazda: en iyi 10 günün saklanır, Sıralama > ÇEVRİM İÇİ sekmesinde görünür. Sunucu hazır olunca `SUNUCU_URL`
+  doldurulur; beklenen uçlar ve gövde dosyanın başında yazıyor. Her cihaza rastgele bir kimlik atanır.
+  Hile koruması (puanın makul artışı, sık gönderim sınırı) sunucuda yapılmalı.
+
+### Kayıtlar
+Eski kayıtlar silinmez. Yeni alanlar varsayılanla dolar (oyuncu adı, başlangıç tarihi, ürün kalitesi,
+dükkanların günlük durumu). Yeni dosyalar: `user://sb_ilerleme.json` (seviye, görev, başarım, ayarlar),
+`user://sb_cevrimici.json` (cihaz kimliği, yerel puanlar), `user://sb_muteahhit.json`.
+
+### Yeni dosyalar
+- `scripts/fx.gd` — efekt katmanı (parçacık, para uçuşu, sarsıntı, toast, geçiş)
+- `scripts/minioyun.gd` — 7 dükkan mini oyunu
+- `scripts/ilerleme.gd` — seviye, başarım, görev, giriş serisi, ayarlar
+- `scripts/sezon.gd` — mevsimler ve özel günler; `scripts/gunisigi.gd` — gündüz-gece renkleri ve gökyüzü
+- `scripts/ses.gd` — kodla üretilen ses efektleri
+- `scripts/reklam.gd`, `scripts/cevrimici.gd` — reklam ve çevrim içi hazırlığı
+- `scripts/gorevler.gd`, `basarimlar.gd`, `daha.gd`, `pencere.gd` — yeni ekranlar
+- `scripts/muteahhit.gd`, `insaat_ciz.gd` — müteahhitlik (taslaktan oyuna alındı)
+
+### Yeni sürüm yayınlama (her sürümde)
+1. `scripts/guncelleme.gd` içindeki `SURUM` sabitini yeni sürüm yap (v0.7'de `0.7.0`).
+2. APK'yı **aynı keystore** ile dışa aktar (Özel İzinler'de `REQUEST_INSTALL_PACKAGES` olsun).
+3. GitHub'da Releases > Draft a new release, etiket `v0.7.0`, APK'yı `SB_Imparatorlugu.apk` adıyla ekle, yayınla.
+4. En son depodaki `version.json`'da `surum`, `apk`, `boyut_mb` ve `notlar`'ı güncelle (APK yüklenmeden önce değil).
+
+## v0.6.1 yenilikleri (eski)
 
 ### Dükkanı çalışanlara bırak, para getirsinler
 - **Bütün 9 dükkanda** çalışanlar senin yaptığın her işi yapar. Dükkandan çıkıp ana menüye ya da başka
@@ -202,6 +303,5 @@ Dünya, çay ocağı ve manav ayrı dosyalarda kaydedilir (`user://sb_dunya.json
 - Liderlik tablosunda henüz açılmamış rakipler görünmez; toplam müşteri rekoru tutulur.
 
 ## Sonraki fikirler
-- **Müteahhitlik** (arsa al, proje ve ekip seç, animasyonlu inşaat, sat ya da kirala, konut fiyat endeksi).
-  Taslak kod `taslak_muteahhitlik/` klasöründe hazır bekliyor; oyuna bağlı değil (`.gdignore` ile Godot onu görmez).
-- Ses efektleri, başarımlar, borsa
+- Gerçek reklam eklentisi ve çevrim içi liderlik sunucusu (arayüzler hazır)
+- Borsa, çevrim dışı kazanç

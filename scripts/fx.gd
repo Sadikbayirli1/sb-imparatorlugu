@@ -119,7 +119,9 @@ func toast(baslik: String, alt: String = "", renk: Color = GOLD, ikon: String = 
 
 
 func basari(p: Vector2, kalite: float) -> void:
-	# mini oyun sonucu: kaliteye göre yazı ve parçacık
+	# mini oyun sonucu: kaliteye göre yazı, parçacık ve ses
+	if ana != null and ana.ses != null:
+		ana.ses.cal("mukemmel" if kalite >= 0.9 else ("guzel" if kalite >= 0.7 else ("tik" if kalite >= 0.45 else "hata")))
 	if kalite >= 0.9:
 		yazi(p, "MÜKEMMEL!", Color(1.0, 0.85, 0.25), 48, 1.4)
 		konfeti(p, 50)

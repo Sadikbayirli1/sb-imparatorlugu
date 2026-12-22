@@ -398,6 +398,7 @@ func _tik(dt: float) -> void:
 				if ekranda and ana != null:
 					ana.fx.sars(9.0)
 					ana.fx.duman(_makine_poz(i), 12)
+					ana.ses.cal("yanik")
 					ana.titret(70)
 			continue
 		var u := urun(s["urun"])
@@ -500,6 +501,8 @@ func _siradaki() -> void:
 			continue
 		mevcut = m
 		gelis = 0.0
+		if ekranda and ana != null:
+			ana.ses.cal("kapi")
 		if bool(m.get("ozel", false)) and ekranda:
 			bilgi("TOPLU SİPARİŞ geldi: %d %s! Bahşişi büyük." % [int(m["adet"]), u["ad"]])
 		return

@@ -225,6 +225,7 @@ func _bas(p: Vector2) -> void:
 			var d := absf(halka_r - 70.0)
 			var acc := clampf(1.0 - d / 75.0, 0.0, 1.0)
 			_puan(acc, Vector2(360, 300))
+			ana.ses.cal("tik")
 			ezik = 1.0
 			ana.fx.patlat(_gp(Vector2(360, 300)), Color(0.98, 0.95, 0.88), 10, "daire", 220.0, 5.0)
 			halka_r = 240.0
@@ -239,10 +240,12 @@ func _bas(p: Vector2) -> void:
 						atilan += 1
 						ana.fx.patlat(_gp(tn["p"]), Color(0.55, 0.55, 0.55), 12, "kare", 240.0, 6.0)
 						ana.fx.yazi(_gp(Vector2(tn["p"]) + Vector2(0, -30)), "✓", Color(0.5, 1, 0.5), 30, 0.6)
+						ana.ses.cal("tik")
 						ana.titret(15)
 					else:
 						yanlis += 1
 						ana.fx.yazi(_gp(Vector2(tn["p"]) + Vector2(0, -30)), "✗ sağlamdı!", Color(1, 0.45, 0.35), 26, 0.8)
+						ana.ses.cal("hata")
 						ana.fx.sars(4.0)
 					break
 		"sira":
@@ -255,12 +258,14 @@ func _bas(p: Vector2) -> void:
 				kase.append(i)
 				girilen += 1
 				ana.fx.patlat(_gp(Vector2(360, 200)), MALZ[i][1], 14, "daire", 200.0, 7.0)
+				ana.ses.cal("tik")
 				ana.titret(12)
 			else:
 				hata += 1
 				yanlis_sn = 0.4
 				ipucu_sn = 0.9
 				ana.fx.yazi(_gp(Vector2(360, 140)), "YANLIŞ!", Color(1, 0.45, 0.35), 34, 0.7)
+				ana.ses.cal("hata")
 				ana.fx.sars(5.0)
 		"buket":
 			var k := _kova(p, 3)
@@ -303,6 +308,7 @@ func _birak(p: Vector2) -> void:
 				for k in range(3):
 					parca.append({"x": randf_range(250, 470), "renk": _et_renk(q)})
 				ana.fx.patlat(_gp(Vector2(360, 380)), _et_renk(q), 14, "kare", 260.0, 7.0)
+				ana.ses.cal("kesim")
 				ana.titret(18)
 			elif absf(dy) < 20.0:
 				ana.fx.yazi(_gp(Vector2(360, 200)), "AŞAĞI KAYDIR ↓", UI.KREM, 28, 0.7)
@@ -340,6 +346,7 @@ func _yerlestir(y: int, renk: int) -> void:
 	yuvalar[y]["renk"] = renk
 	var dogru: bool = int(yuvalar[y]["hedef"]) == renk
 	ana.fx.patlat(_gp(yuvalar[y]["p"]), paleti[renk], 10, "yildiz" if dogru else "daire", 180.0, 7.0)
+	ana.ses.cal("tik")
 	ana.titret(10)
 	var dolu := true
 	for yv in yuvalar:
@@ -485,6 +492,7 @@ func _dok_bitir() -> void:
 	son_puan = q
 	if dolum >= 1.0:
 		ana.fx.yazi(_gp(Vector2(360, 120)), "TAŞTI!", Color(1, 0.45, 0.35), 34, 0.7)
+		ana.ses.cal("hata")
 		ana.fx.patlat(_gp(Vector2(360, 170)), Color(urun.get("renk", Color(0.5, 0.3, 0.1))), 18, "daire", 240.0, 6.0)
 	_puan(q, Vector2(360, 330))
 	tur_bitti = 0.8

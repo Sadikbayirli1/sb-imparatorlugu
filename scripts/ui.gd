@@ -76,6 +76,9 @@ static func buton(ebeveyn: Node, metin: String, rect: Rect2, renk: Color, boyut:
 	renk_ayarla(b, renk)
 	# v0.7: basınca hafifçe içe göçer, bırakınca yaylanır
 	b.button_down.connect(func():
+		var kok = b.get_tree().root.get_node_or_null("Ana")
+		if kok != null and kok.ses != null:
+			kok.ses.cal("tik")
 		b.pivot_offset = b.size * 0.5
 		var tw := b.create_tween()
 		tw.tween_property(b, "scale", Vector2(0.93, 0.93), 0.06))

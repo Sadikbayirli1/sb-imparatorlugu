@@ -25,6 +25,7 @@ const BasarimlarS := preload("res://scripts/basarimlar.gd")
 const DahaS := preload("res://scripts/daha.gd")
 const MuteahhitS := preload("res://scripts/muteahhit.gd")
 const SezonS := preload("res://scripts/sezon.gd")
+const SesS := preload("res://scripts/ses.gd")
 
 var kayit_aktif: bool = true
 var dunya
@@ -46,13 +47,16 @@ var fx: Control
 var reklam: Control
 var cevrimici: Node
 var pencere: Control
+var ses: Node
 var aktif: String = "hub"
 var kayit_sn: float = 0.0
 var kontrol_sn: float = 0.0
 var giris_soruldu: bool = false
+var ilk_kurulum: bool = false
 
 
 func _ready() -> void:
+	ilk_kurulum = kayit_aktif and not FileAccess.file_exists("user://sb_dunya.json")
 	dunya = DunyaS.new()
 	dunya.stok_degeri_fn = Callable(self, "stok_degeri")
 	if kayit_aktif:
@@ -62,6 +66,9 @@ func _ready() -> void:
 	ilerleme = IlerlemeS.new(dunya)
 	ilerleme.kayit_aktif = kayit_aktif
 	ilerleme.yukle()
+	ses = SesS.new()
+	add_child(ses)
+	ses.kur(self)
 	cay = CayS.new()
 	cay.ana = self
 	cay.dunya = dunya
@@ -208,6 +215,8 @@ func titret(ms: int = 30) -> void:
 # ------------------------------------------------------------ ilerleme bildirimleri
 func satis_bildir(dukkan: String, adet: int, tutar: float, oyuncu: bool, poz: Vector2 = Vector2(-1, -1)) -> void:
 	ilerleme.olay("satis", {"dukkan": dukkan, "adet": adet, "tutar": tutar, "oyuncu": oyuncu})
+	if oyuncu:
+		ses.cal("para")
 	if oyuncu and poz.x >= 0.0 and fx != null:
 		fx.para_uc(poz, clampi(int(tutar / 15.0) + 2, 2, 9))
 		fx.yazi(poz + Vector2(0, -40), "+" + _para_metni(tutar), Color(1.0, 0.88, 0.35), 34)
@@ -219,6 +228,7 @@ func _seviye_atladi(sv: int, odul: float) -> void:
 	fx.konfeti(Vector2(360, 200), 110)
 	fx.parla(Color(1, 0.9, 0.5), 0.35)
 	titret(80)
+	ses.cal("seviye")
 	pencere.ac("SEVİYE %d!" % sv, "Yeni unvanın: %s\nTebrikler patron, imparatorluk büyüyor!" % IlerlemeS.unvan(sv),
 		"+" + _para_metni(odul), "HARİKA!", Callable(), "", Callable(), Color(0.99, 0.84, 0.42), str(sv))
 
@@ -229,12 +239,14 @@ func _basarim_acildi(b: Dictionary) -> void:
 	fx.toast("BAŞARIM: " + str(b["ad"]), "%s  +%s" % [b["aciklama"], _para_metni(float(b["odul"]))], Color(0.99, 0.84, 0.42), str(b["ikon"]))
 	fx.konfeti(Vector2(360, 120), 40)
 	titret(50)
+	ses.cal("mukemmel")
 
 
 func _gorev_tamam(g: Dictionary) -> void:
 	if fx == null:
 		return
 	fx.toast("GÖREV TAMAM!", "%s · ödülünü Görevler'den al" % g["metin"], Color(0.50, 0.92, 0.50), "✔")
+	ses.cal("guzel")
 
 
 func _yenilik_goster() -> void:
@@ -242,6 +254,11 @@ func _yenilik_goster() -> void:
 		return
 	ilerleme.ayar["son_surum"] = guncelleme.SURUM
 	ilerleme.kaydet()
+	if ilk_kurulum:
+		pencere.ac("HOŞ GELDİN PATRON!",
+			"Bir dükkana dokun, ürün seç, makinede mini oyunu oyna,\nbiten ürünü vitrine al, müşteriye VER.\nÇalışan alırsan dükkan sen yokken de çalışır.\nHer dükkanın oyunu farklı!",
+			"İlk sermaye: " + _para_metni(dunya.para), "BAŞLAYALIM!", Callable(), "", Callable(), Color(0.99, 0.84, 0.42), "♛")
+		return
 	pencere.ac("SÜRÜM %s GELDİ!" % guncelleme.SURUM,
 		"Yeni ana sayfa ve her dükkana özel mini oyun\nSeviye, görev, başarım, giriş ödülü\nGündüz-gece döngüsü ve mevsim olayları\nMüteahhitlik açıldı, tek tuşla güncelleme",
 		"Kayıtların yerinde!", "HADİ OYNAYALIM!", Callable(), "", Callable(), Color(0.55, 0.85, 1.0), "★")
@@ -263,6 +280,7 @@ func _giris_odulu_sor() -> void:
 func _giris_al(c: float) -> void:
 	var o: float = ilerleme.giris_al(c)
 	if o > 0.0:
+		ses.cal("para")
 		fx.para_uc(Vector2(360, 760), 10)
 		fx.yazi(Vector2(360, 700), "+" + _para_metni(o), Color(0.5, 1, 0.5), 44)
 	kaydet_hepsi()

@@ -197,3 +197,4 @@ func _process(_d: float) -> void:
 			if dilim != son_dilim:
 				son_dilim = dilim
 				ana.titret(8)
+				ana.ses.cal("tik")

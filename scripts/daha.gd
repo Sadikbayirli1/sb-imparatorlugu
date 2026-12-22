@@ -78,13 +78,16 @@ func yenile() -> void:
 		UI.etiket(hk, "• " + str(d.haberler[i]), 16, UI.KREM if i > 0 else UI.SARI, Rect2(16, 46 + i * 44, 618, 42), HORIZONTAL_ALIGNMENT_LEFT)
 
 	# ayarlar
-	var ak := kart(200, "AYARLAR", "", "")
+	var ak := kart(272, "AYARLAR", "", "")
 	var dusuk := bool(il.ayar.get("dusuk_efekt", false))
 	var tit := bool(il.ayar.get("titresim", true))
 	UI.etiket(ak, "Düşük efekt (eski telefonlar için)", 19, UI.KREM, Rect2(16, 52, 420, 60), HORIZONTAL_ALIGNMENT_LEFT)
 	dugme(ak, "AÇIK" if dusuk else "KAPALI", Rect2(450, 52, 184, 60), Color(0.25, 0.62, 0.30) if dusuk else Color(0.40, 0.32, 0.28), _ayar.bind("dusuk_efekt"))
 	UI.etiket(ak, "Titreşim", 19, UI.KREM, Rect2(16, 124, 420, 60), HORIZONTAL_ALIGNMENT_LEFT)
 	dugme(ak, "AÇIK" if tit else "KAPALI", Rect2(450, 124, 184, 60), Color(0.25, 0.62, 0.30) if tit else Color(0.40, 0.32, 0.28), _ayar.bind("titresim"))
+	var sesv := bool(il.ayar.get("ses", true))
+	UI.etiket(ak, "Ses efektleri", 19, UI.KREM, Rect2(16, 196, 420, 60), HORIZONTAL_ALIGNMENT_LEFT)
+	dugme(ak, "AÇIK" if sesv else "KAPALI", Rect2(450, 196, 184, 60), Color(0.25, 0.62, 0.30) if sesv else Color(0.40, 0.32, 0.28), _ayar.bind("ses"))
 
 	# güncelleme
 	var g = ana.guncelleme

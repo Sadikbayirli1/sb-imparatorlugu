@@ -69,7 +69,7 @@ var reklam_tarih: String = ""
 var reklam_sayi: int = 0
 var ekstra_cark: String = ""       # reklamla ek çark hakkı kullanılan tarih
 var ekstra_cark_hak: bool = false
-var ayar := {"dusuk_efekt": false, "titresim": true, "son_surum": ""}
+var ayar := {"dusuk_efekt": false, "titresim": true, "ses": true, "son_surum": ""}
 var kayit_aktif: bool = true
 var kirli: bool = false            # olaylar dosyaya hemen yazılmaz; ana 15 sn'de bir kaydeder
 

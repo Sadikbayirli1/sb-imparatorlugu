@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 5,
- "not": "Seçimli olaylar, ekonomi gazetesi, haftalık sözleşmeler, kredi uyarısı",
- "boyut": 1100358,
- "sha256": "f2da72e419798d28a479e9925784ca01f5cc06386a6c4e8e1bf4588caea544bb",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_5.zip"
+ "yama": 6,
+ "not": "Rozetlerim kartı, rozet kodları, Kurucu rozeti",
+ "boyut": 1112124,
+ "sha256": "8c47c9909f6f764bb2293faa84d1294cb9febf1d0cd3e901edaae170bc87de0c",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_6.zip"
 }

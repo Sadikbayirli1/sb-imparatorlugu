@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 7,
- "not": "Çay ocağı kilidi, kayıt düzeltmesi, serbest kasa yazısı",
- "boyut": 1139237,
- "sha256": "07c2b0d0a95bcda0b8593e040a743875074a7a219fec6a2cfea1b7f0f10341f1",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_7.zip"
+ "yama": 8,
+ "not": "Sadakat kartı, reklam ve sponsorluk, personel kariyeri, serbest kasa yazısı",
+ "boyut": 1298673,
+ "sha256": "b71a6b1b58b9c454cc6015d5b529c21c5128abe5a02a7d0882700be7e2409d87",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_8.zip"
 }

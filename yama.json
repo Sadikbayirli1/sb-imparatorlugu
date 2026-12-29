@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 10,
- "not": "Profil sekmeleri, ses sekmesi, bardak maliyeti",
- "boyut": 2324517,
- "sha256": "c8a20514be6f4c557f100f4839f5714a98c1241d23f678b80ef566e4de20ca9b",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_10.zip"
+ "yama": 11,
+ "not": "Oto Yıkama, bardak sayacı düzeltmesi",
+ "boyut": 2657949,
+ "sha256": "ccadfcf0519421df8135de01da79823cc80915b041b1201bb851f86a0b26d046",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_11.zip"
 }

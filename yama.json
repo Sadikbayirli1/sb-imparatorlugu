@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 16,
- "not": "Taşımacılık filosu: kamyonet al, haritada iş seç, yükle, gönder",
- "boyut": 5970729,
- "sha256": "65cb57bd2d7e1da6f7e07324896dcb2ff3d2b622227f0fc16747b6ed8d119aae",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_16.zip"
+ "yama": 17,
+ "not": "Kendi şirketini kur; filoya minibüs ve kamyon",
+ "boyut": 8080808,
+ "sha256": "24d1ba66ff01d6141c793f79489ffb0aa9a026dac665d11f263406b6ed7d7b6a",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_17.zip"
 }

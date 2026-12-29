@@ -1,1 +1,8 @@
-{"taban": "3.2", "yama": 4, "not": "Yama 4: Bildirimler'de DUYURULAR sekmesi, oyun ekibinden duyuru, özel mesaj ve hediyeler (HEDİYEYİ AL, her hediye bir kez). Yama 3'ün yılbaşı siparişleri ve kupa kuralları da içinde.", "boyut": 987324, "sha256": "55138c7f2b55ded46d94ebd61ca6bed7dcc53fa0f66cf22bc956ed6206e4e19b", "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_4.zip"}
+{
+ "taban": "3.2",
+ "yama": 5,
+ "not": "Seçimli olaylar, ekonomi gazetesi, haftalık sözleşmeler, kredi uyarısı",
+ "boyut": 1100358,
+ "sha256": "f2da72e419798d28a479e9925784ca01f5cc06386a6c4e8e1bf4588caea544bb",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_5.zip"
+}

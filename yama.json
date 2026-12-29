@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 15,
- "not": "Eşyayı sat, yeni arabalar: hatchback, kamyonet, taksi, düğün arabası",
- "boyut": 5940336,
- "sha256": "142dd354194f5fdf543b5eef0d07f31415e7819d514f094165eaafc2cf7f3274",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_15.zip"
+ "yama": 16,
+ "not": "Taşımacılık filosu: kamyonet al, haritada iş seç, yükle, gönder",
+ "boyut": 5970729,
+ "sha256": "65cb57bd2d7e1da6f7e07324896dcb2ff3d2b622227f0fc16747b6ed8d119aae",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_16.zip"
 }

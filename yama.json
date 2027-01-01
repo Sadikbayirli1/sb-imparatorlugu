@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 29,
- "not": "Oto Yıkama çalışanları, S.B Büfe ve S.B Pide Salonu",
- "boyut": 21114788,
- "sha256": "a635120d15d7146a6b6c6369e455f6665439053ee56b0ff083fa67efb59fe5da",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_29.zip"
+ "yama": 30,
+ "not": "Kurye ve paket servis, semtte fiyat savaşı, güncelleme şeridi",
+ "boyut": 21156459,
+ "sha256": "cc3bf802bca8a1efbfece9edad7eee6f0661899d5361786ed8155bccd0427a9e",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_30.zip"
 }

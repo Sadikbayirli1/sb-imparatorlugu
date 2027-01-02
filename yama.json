@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 34,
- "not": "Saadik Dayı'yı Profil'den aç / kapat",
- "boyut": 9985377,
- "sha256": "b9d5a32fc6cdcf67c74e0df9bfbb05f9cd031601d2cbb959728b07c0a2577eb0",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_34.zip"
+ "yama": 35,
+ "not": "Yama 35: hata düzeltmeleri (simitçi fırın, lig, ekonomi)",
+ "boyut": 9994648,
+ "sha256": "7fa1ecb7c7f4e51426da3ef521c461a3a781c030ee0b175691feb79d43067892",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_35.zip"
 }

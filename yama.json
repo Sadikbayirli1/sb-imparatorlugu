@@ -1,8 +1,8 @@
 {
  "taban": "3.2",
- "yama": 35,
- "not": "Yama 35: hata düzeltmeleri (simitçi fırın, lig, ekonomi)",
- "boyut": 9994648,
- "sha256": "7fa1ecb7c7f4e51426da3ef521c461a3a781c030ee0b175691feb79d43067892",
- "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_35.zip"
+ "yama": 36,
+ "not": "Yama 36: oyuncu profili (servet, dükkan, yıldız, itibar, rozetler)",
+ "boyut": 10004167,
+ "sha256": "e56987b7ba0488e79220be19a80c73fd46480b831d7bd7eeb87d85cc8d28c9a0",
+ "url": "https://raw.githubusercontent.com/Sadikbayirli1/sb-imparatorlugu/main/yama_36.zip"
 }
